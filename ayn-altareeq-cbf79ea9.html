@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>أين الطريق — خريطة الطريق</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17181a;--muted:#6b7280;--line:#e8e8ec;--soft:#f7f7f8;--red:#e0342b}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-size:16px;line-height:1.6;
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+  -webkit-text-size-adjust:100%}
+h1,h2,h3,h4{margin:0;line-height:1.35;font-weight:800}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* header */
+.hdr{padding:34px 0 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--red);letter-spacing:.4px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.hdr h1{font-size:34px;margin:10px 0 4px;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+.ov{display:flex;align-items:center;gap:14px;margin:18px 0 0;flex-wrap:wrap}
+.ovbar{flex:1 1 220px;height:8px;background:#eeeeef;border-radius:99px;overflow:hidden;display:flex}
+.ovbar i{display:block;height:100%;width:0;background:var(--red);border-radius:99px;transition:width .35s ease}
+.ovpct{font-size:15px;font-weight:800;min-width:46px}
+.ovtxt{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heretxt{margin-top:12px;font-size:14px;color:var(--muted)}
+.heretxt b{color:var(--ink)}
+
+/* journey layout */
+.journey{display:block;padding:22px 0 0}
+.road-col{position:relative;padding:2px 0 26px}
+.road-col::before{content:"";position:absolute;top:0;bottom:0;right:10px;width:26px;background:#17181a;border-radius:13px;z-index:0}
+.road-col::after{content:"";position:absolute;top:12px;bottom:12px;right:22px;width:2px;z-index:1;
+  background-image:repeating-linear-gradient(to bottom,#fff 0 11px,transparent 11px 24px)}
+.lvlmark{position:relative;z-index:2;margin:20px 58px 6px 0;padding:8px 0 8px}
+.lvlmark:first-child{margin-top:6px}
+.lm-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ln{font-size:11px;font-weight:800;color:var(--red);letter-spacing:.8px}
+.lc{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lvlmark h2{font-size:14.5px;font-weight:700;color:#33363b;margin-top:1px}
+
+/* station rows */
+.st{position:relative;z-index:2;padding:10px 58px 10px 10px;border-radius:14px;cursor:pointer;
+  transition:background .15s ease}
+.st:hover{background:#fafafb}
+.st.sel{background:#f5f5f7}
+.st .circle{position:absolute;right:0;top:12px;width:46px;height:46px;border-radius:50%;background:var(--c);
+  color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;
+  border:3px solid #fff;box-shadow:0 3px 10px rgba(17,24,39,.2);font-variant-numeric:tabular-nums}
+.st.is-current .circle{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 20%,transparent),0 3px 10px rgba(17,24,39,.2)}
+.st.sel .circle{outline:2px solid var(--c);outline-offset:2px}
+.st .chk{position:absolute;bottom:-3px;left:-3px;width:17px;height:17px;border-radius:50%;background:#fff;
+  color:var(--c);font-size:11px;line-height:17px;text-align:center;font-weight:900;display:none;
+  box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.st.is-done .chk{display:block}
+.stxt{min-width:0}
+.lab{font-size:11px;font-weight:800;color:var(--c);display:flex;align-items:center;gap:8px}
+.heretag{display:none;font-size:9.5px;font-weight:800;color:#fff;background:var(--c);padding:1px 7px;border-radius:99px}
+.st.is-current .heretag{display:inline-block}
+.ttl{font-size:14.5px;font-weight:800;margin-top:1px}
+.pbar{height:5px;background:#efeff1;border-radius:99px;overflow:hidden;margin:7px 0 5px}
+.pbar i{display:block;height:100%;width:0;background:var(--c);border-radius:99px;transition:width .3s ease}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.meta .stt{font-weight:700;color:#4b5058}
+.st.is-current .meta .stt{color:var(--c)}
+
+/* detail */
+.detail{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;
+  box-shadow:0 12px 32px rgba(17,24,39,.07)}
+.dh{display:flex;align-items:flex-start;gap:12px}
+.badge2{width:40px;height:40px;flex:0 0 auto;border-radius:50%;background:var(--c);color:#fff;font-weight:800;
+  font-size:13.5px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.dht{flex:1 1 auto;min-width:0}
+.dht .lab2{font-size:12px;font-weight:800;color:var(--c)}
+.dht h3{font-size:19px;margin-top:2px}
+.x{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:var(--soft);border:1px solid var(--line);
+  font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.dmeta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:14px 0 6px}
+.detail .pbar{height:7px;background:#f0f0f2;border-radius:99px;overflow:hidden}
+.detail .pbar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s ease}
+.plink{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--c);text-decoration:none;
+  border:1px solid color-mix(in srgb,var(--c) 30%,#fff);background:color-mix(in srgb,var(--c) 7%,#fff);
+  padding:6px 12px;border-radius:99px;margin:14px 0 2px}
+.lessons{margin-top:10px}
+.lsn{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #f1f1f3;cursor:pointer}
+.lsn:last-child{border-bottom:0}
+.lsn:hover{background:#fafafa}
+.lsn input{appearance:none;-webkit-appearance:none;width:24px;height:24px;flex:0 0 auto;border-radius:7px;
+  border:2px solid #c9cbd0;background:#fff;position:relative;pointer-events:none;margin:0}
+.lsn input:checked{border-color:var(--c);background:var(--c)}
+.lsn input:checked::after{content:"";position:absolute;inset:0;
+  background:no-repeat center/13px 10px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 11'><path d='M1 5.5 5 9.5 13 1.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
+.ltxt{flex:1 1 auto;min-width:0}
+.lname{font-size:15px;line-height:1.45}
+.lsn.done .lname{color:#9aa0a6}
+.lsub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.play{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--soft);border:1px solid var(--line);color:#4b5058;text-decoration:none;font-size:12px}
+.app{margin-top:18px;border:1px dashed #d8d9de;border-radius:14px;padding:14px;background:#fcfcfd}
+.app h4{font-size:14.5px}
+.app p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+.app.filled{border-style:solid;border-color:#e3e4e8;background:#fbfbfc}
+.app.filled p{color:#3d4249;font-size:13.5px}
+.applinks{display:grid;gap:10px;margin-top:12px}
+.applink{display:flex;align-items:center;gap:12px;text-decoration:none;background:#fff;border:1px solid #e3e4e8;
+  border-radius:12px;padding:11px 13px;transition:border-color .18s ease,box-shadow .18s ease}
+.applink:hover{border-color:var(--c);box-shadow:0 4px 14px rgba(17,24,39,.08)}
+.apl-ic{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:var(--c);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-size:11px}
+.apl-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.apl-t b{font-size:14.5px;font-weight:800;color:#17181a}
+.apl-t small{font-size:11.5px;color:#6b7280;margin-top:2px}
+.apv{border:1px solid #e6e7ec;border-radius:12px;background:#fff;overflow:hidden}
+.apv-top{display:flex;align-items:center;gap:6px;padding:2px 8px 2px 2px}
+.apv-hd{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:transparent;border:0;
+  padding:9px 6px;font:inherit;color:inherit;text-align:right;cursor:pointer;border-radius:10px}
+.apv-hd:hover{background:#fafafa}
+.apv-chev{flex:0 0 auto;width:14px;text-align:center;font-size:10px;color:#a2a7ae;line-height:1}
+.apv-chev .c-open{display:none}
+.apv.open .apv-chev .c-closed{display:none}
+.apv.open .apv-chev .c-open{display:inline}
+.apv-t{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;color:#17181a;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apv-n{flex:0 0 auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.apv-go{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:8px;background:var(--soft);border:1px solid var(--line);color:#5b6169;font-size:11px;text-decoration:none}
+.apv-go:hover{background:#eef0f2}
+.apv-body{display:none;border-top:1px solid #f0f0f3;padding:4px 6px 6px;max-height:248px;overflow-y:auto;
+  overscroll-behavior:contain}
+.apv.open .apv-body{display:block}
+.apv-row{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:9px;cursor:pointer}
+.apv-row:hover{background:#f8f8fa}
+.apv-row input{appearance:none;-webkit-appearance:none;width:17px;height:17px;flex:0 0 auto;border-radius:5px;
+  border:1.6px solid #c9cbd0;background:#fff;position:relative;pointer-events:none;margin:0}
+.apv-row input:checked{border-color:var(--c);background:var(--c)}
+.apv-row input:checked::after{content:"";position:absolute;inset:0;
+  background:no-repeat center/10px 8px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 11'><path d='M1 5.5 5 9.5 13 1.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
+.apv-num{flex:0 0 auto;min-width:19px;text-align:center;font-size:10.5px;color:#a2a7ae;font-variant-numeric:tabular-nums}
+.apv-nm{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.5;color:#2b2f36;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apv-row.done .apv-nm{color:#a2a7ae}
+.apv-row.gap{cursor:default;background:#fcfcfd;border:1px dashed #e2e3e8;margin:4px 2px;border-radius:9px}
+.apv-row.gap:hover{background:#fcfcfd}
+.apv-row.gap .apv-nm{color:#9aa0a6}
+.apv.weeks .apv-nm{white-space:normal;line-height:1.55}
+.tasks{margin-top:10px;border-top:1px solid #eeeef2}
+.tasks .apv-row{padding:9px 4px;border-radius:8px}
+.tasks .apv-nm{white-space:normal;line-height:1.55;font-size:13px}
+.apv-dur{flex:0 0 auto;font-size:10.5px;color:#a2a7ae;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apv-play{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:21px;height:21px;
+  border-radius:50%;border:1px solid #e6e7ea;color:#6b7280;font-size:7px;text-decoration:none}
+.apv-play:hover{border-color:var(--c);color:var(--c)}
+.apl-go{flex:0 0 auto;color:#9aa0a6;font-size:14px}
+.phint{color:#9aa0a6;font-size:13px;line-height:1.9;padding:10px 4px 0;max-width:340px}
+
+/* footer */
+.strip{height:6px;border-radius:3px;margin:30px 0 18px;background:linear-gradient(90deg,#d92d20,#e2620b,#a16207,#7a9a01,#2f9e44,#0e9f6e,#0d9488,#0891b2,#0369a1,#2563eb,#4f46e5,#7c3aed,#9333ea,#c026d3,#db2777,#e11d48)}
+.foot{padding:0 0 34px;font-size:12.5px;color:var(--muted);line-height:1.8}
+.foot a{color:#4b5058}
+.reset{font-size:12px;color:var(--muted);text-decoration:underline;padding:0;margin-top:6px}
+
+@media (max-width:899px){
+  .panel-col{display:none}
+  .dhold{position:relative;z-index:3;background:#fff;margin:6px 0 14px}
+  .dhold .detail{margin:0}
+}
+@media (min-width:900px){
+  .journey{display:grid;grid-template-columns:340px minmax(0,1fr);gap:40px;align-items:start}
+  .road-col{padding-bottom:10px}
+  .panel-col{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow-y:auto;padding-left:2px}
+  .panel-col .detail{margin:0}
+  .lessons{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  .hdr h1{font-size:40px}
+  .lvlmark h2{font-size:15px}
+  .ttl{font-size:15px}
+  .dhold{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div class="brand"><span class="dot"></span><span>أين الطريق</span></div>
+    <h1>خريطة الطريق</h1>
+    <p class="sub">الاستعداد + 14 خطوة + الخاتمة · 68 درس · حوالي 50 ساعة · 207 فيديو تطبيق · 7 مهام تطبيق · 4 أسابيع تطبيق</p>
+    <div class="ov">
+      <span class="ovpct" id="ovPct">0%</span>
+      <span class="ovbar"><i id="ovBar"></i></span>
+      <span class="ovtxt" id="ovTxt">0 من 68 درس</span>
+    </div>
+    <div class="heretxt"><span id="hereTxt">ابدأ من أول الطريق</span></div>
+  </header>
+
+  <div class="journey">
+    <div class="road-col" id="road">
+<div class="lvlmark">
+  <div class="lm-top"><span class="ln">المستوى الأول</span><span class="lc" data-lvcount="1">0 من 0 درس</span></div>
+  <h2>الاستعداد</h2>
+</div>
+<div class="st" data-st="0" role="button" tabindex="0" style="--c:#d92d20" aria-label="افتح الاستعداد">
+  <span class="circle">01<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الاستعداد<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">الاستعداد لبرنامج أين الطريق</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">8 دروس · 2 س 2 د</span></div>
+  </div>
+</div>
+<div class="st" data-st="1" role="button" tabindex="0" style="--c:#e2620b" aria-label="افتح الخطوة صفر">
+  <span class="circle">02<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة صفر<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">المقدمة</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">5 دروس · 2 س 41 د</span></div>
+  </div>
+</div>
+<div class="st" data-st="2" role="button" tabindex="0" style="--c:#a16207" aria-label="افتح الخطوة الأولى">
+  <span class="circle">03<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الأولى<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">التعلق بشخص النبي ﷺ</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">4 دروس · 5 س · +77 تطبيق</span></div>
+  </div>
+</div>
+<div class="lvlmark">
+  <div class="lm-top"><span class="ln">المستوى الثاني</span><span class="lc" data-lvcount="2">0 من 0 درس</span></div>
+  <h2>اكتساب مؤهلات الخروج من الظلمات</h2>
+</div>
+<div class="st" data-st="3" role="button" tabindex="0" style="--c:#7a9a01" aria-label="افتح الخطوة الثانية">
+  <span class="circle">04<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الثانية<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">اكتساب مؤهلات الخروج من الظلمات إلى النور</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">2 دروس · 1 س 40 د · +15 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="4" role="button" tabindex="0" style="--c:#2f9e44" aria-label="افتح الخطوة الثالثة">
+  <span class="circle">05<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الثالثة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">تحرير العقل وطريقة التفكير</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">3 دروس · 3 س 11 د · +7 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="5" role="button" tabindex="0" style="--c:#0e9f6e" aria-label="افتح الخطوة الرابعة">
+  <span class="circle">06<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الرابعة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">الارتباط بالله رب العالمين</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">2 دروس · 2 س · +10 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="6" role="button" tabindex="0" style="--c:#0d9488" aria-label="افتح الخطوة الخامسة">
+  <span class="circle">07<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الخامسة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">الارتباط بالنُسك والعبادة</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">2 دروس · 1 س 58 د · +34 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="7" role="button" tabindex="0" style="--c:#0891b2" aria-label="افتح الخطوة السادسة">
+  <span class="circle">08<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة السادسة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">الارتباط بالدار الآخرة</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">2 دروس · 2 س 21 د · +41 تطبيق</span></div>
+  </div>
+</div>
+<div class="lvlmark">
+  <div class="lm-top"><span class="ln">المستوى الثالث</span><span class="lc" data-lvcount="3">0 من 0 درس</span></div>
+  <h2>مقاومة المحبطات ومناعة القوة النفسية</h2>
+</div>
+<div class="st" data-st="8" role="button" tabindex="0" style="--c:#0369a1" aria-label="افتح الخطوة السابعة">
+  <span class="circle">09<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة السابعة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">مقاومة المحبطات وصناعة القوة النفسية</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">11 دروس · 5 س 59 د · +19 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="9" role="button" tabindex="0" style="--c:#2563eb" aria-label="افتح الخطوة الثامنة">
+  <span class="circle">10<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الثامنة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">إعادة صياغة الروابط والعلاقات</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">4 دروس · 4 س 7 د · +3 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="10" role="button" tabindex="0" style="--c:#4f46e5" aria-label="افتح الخطوة التاسعة">
+  <span class="circle">11<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة التاسعة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">إنشاء لهفة التلقي والتعلّم</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">2 دروس · 2 س 25 د · +1 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="11" role="button" tabindex="0" style="--c:#7c3aed" aria-label="افتح الخطوة العاشرة">
+  <span class="circle">12<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة العاشرة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">تحديد مصادر التلقي</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">2 دروس · 1 س 58 د · +1 تطبيق</span></div>
+  </div>
+</div>
+<div class="lvlmark">
+  <div class="lm-top"><span class="ln">المستوى الرابع</span><span class="lc" data-lvcount="4">0 من 0 درس</span></div>
+  <h2>تزكية النفوس وفهم حقائق الإسلام الكبرى وخلق فريقية العمل الإسلامي</h2>
+</div>
+<div class="st" data-st="12" role="button" tabindex="0" style="--c:#9333ea" aria-label="افتح الخطوة الحادية عشرة">
+  <span class="circle">13<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الحادية عشرة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">تزكية النفوس</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">8 دروس · 6 س 29 د · +8 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="13" role="button" tabindex="0" style="--c:#c026d3" aria-label="افتح الخطوة الثانية عشرة">
+  <span class="circle">14<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الثانية عشرة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">فهم حقائق الإسلام الكبرى</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">4 دروس · 3 س 47 د · +1 تطبيق</span></div>
+  </div>
+</div>
+<div class="st" data-st="14" role="button" tabindex="0" style="--c:#db2777" aria-label="افتح الخطوة الثالثة عشرة">
+  <span class="circle">15<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخطوة الثالثة عشرة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">خلق فريضة العمل الإسلامي</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">3 دروس · 2 س 32 د · +1 تطبيق</span></div>
+  </div>
+</div>
+<div class="lvlmark">
+  <div class="lm-top"><span class="ln">الخاتمة</span><span class="lc" data-lvcount="5">0 من 0 درس</span></div>
+  <h2>وصايا ومراجعات منهجية</h2>
+</div>
+<div class="st" data-st="15" role="button" tabindex="0" style="--c:#e11d48" aria-label="افتح الخاتمة">
+  <span class="circle">16<i class="chk">✓</i></span>
+  <div class="stxt">
+    <div class="lab">الخاتمة<span class="heretag">أنت هنا</span></div>
+    <div class="ttl">خاتمة البرنامج: وصايا ومراجعات منهجية</div>
+    <div class="pbar"><i></i></div>
+    <div class="meta"><span class="stt">لم تبدأ</span><span class="dur">6 دروس · 1 س 59 د</span></div>
+  </div>
+</div>
+    </div>
+    <aside class="panel-col" id="panelCol">
+      <div class="phint">اختار محطة من الطريق على اليمين، وهتظهر دروسها هنا.</div>
+    </aside>
+  </div>
+
+  <div class="strip"></div>
+  <div class="foot">
+    المحتوى من قناة <a href="https://www.youtube.com/@Keramn.Studio/playlists" target="_blank" rel="noopener">Keramn.Studio</a> على يوتيوب، وكل درس في مكانه من خطوته.
+    التطبيق العملي لكل خطوة مكانه محفوظ جوه الخطوة.
+    <br>تقدمك محفوظ في المتصفح على الجهاز ده.
+    <br><button class="reset" id="reset">مسح كل التقدم</button>
+  </div>
+</div>
+
+<script>
+const DATA = {"steps":[{"label":"الاستعداد","title":"الاستعداد لبرنامج أين الطريق","pl":"PLKd_OPEHWrqjT7MXpNGEaH3TuBrxMtchZ","level":1,"app":{"note":"الخطوة دي ملهاش تطبيق عملي لوحدها. تطبيقها العملي هو إنك تتفرج على فيديوهاتها."},"lessons":[{"n":1,"id":"EzVx95XEnnc","t":"مـيـلادٌ جـديـد · الترويج الرسمي لبرنامج أين الطريق للشيخ حازم صلاح أبو إسماعيل","s":279},{"n":2,"id":"ssFFSvn-CKQ","t":"السلوك إلى الله ليس عشوائيا ولكنه طريق له خطوات | انضم الآن لبرنامج أين الطريق","s":715},{"n":3,"id":"XbhPdT5WwMY","t":"ماذا سنتعلم في برنامج أين الطريق ؟","s":1420},{"n":4,"id":"SiU20gp6YXI","t":"الفرق بين معرفة الطريق ومكابدة الطريق","s":166},{"n":5,"id":"dEAS3_sM5dw","t":"كيف تم ترتيب خطوات إخراج الناس من الظلمات إلى النور","s":3337},{"n":6,"id":"EaS83OgeUic","t":"عاطفة التجمع على دعوة رسول الله ﷺ","s":677},{"n":7,"id":"iXv7HMmB8u0","t":"هدف البرنامج هو صناعة النواة التي تنشأ عليها أمة مستقلة","s":302},{"n":8,"id":"bE4pCUcdN6U","t":"ما أهمية برنامج أين الطريق؟ خطوات إخراج الناس من الظلمات إلى النور | الشيخ حازم صلاة أبو إسماعيل","s":410}]},{"label":"الخطوة صفر","title":"المقدمة","pl":"PLKd_OPEHWrqiAbAGsCrraHsOH2LZaCIrz","level":1,"app":{"note":"الخطوة دي ملهاش تطبيق عملي لوحدها. تطبيقها العملي هو إنك تتفرج على فيديوهاتها."},"lessons":[{"n":1,"id":"OA55u9Ol3MQ","t":"مقدمة وترحيب بالسالكين إلى الله","s":3818},{"n":2,"id":"ExMjAZvNLL8","t":"الجاهلية أسلوب حياة وليست مرحلة تاريخية","s":539},{"n":3,"id":"UVxJNfk6r2I","t":"ظلمات الحياة الجاهلية كما تحدث عنها القرآن","s":923},{"n":4,"id":"ffOiOMYIf0c","t":"تحول النفوس عندما يلمسها منهج الإسلام","s":1644},{"n":5,"id":"IDpa19SHSc8","t":"تحول المجتمعات عندما يلمسها منهج الإسلام","s":2738}]},{"label":"الخطوة الأولى","title":"التعلق بشخص النبي ﷺ","pl":"PLKd_OPEHWrqg9j6SehMA4Y80xxudcvtnt","level":1,"app":{"note":"بعد ما تخلص فيديوهات الخطوة، التطبيق العملي هو إنك تتفرج على السلسلة دي:","links":[{"url":"https://www.youtube.com/playlist?list=PLO-j8HIhDfQ0cCGsjObDh6-D7yMlzSBWQ","title":"سلسلة السيرة النبوية","meta":"قائمة تشغيل · 77 فيديو","pl":"PLO-j8HIhDfQ0cCGsjObDh6-D7yMlzSBWQ","videos":[{"id":"w6RiIfrW6qw","t":"حلقة 1 -مقدمة- سلسلة السيرة النبوية","s":1135,"yt":"w6RiIfrW6qw"},{"id":"CjnlbkUPPTw","t":"حلقة 2 -مقدمة- سلسلة السيرة النبوية","s":5409,"yt":"CjnlbkUPPTw"},{"id":"7P9_NBou34A","t":"Episode 3 - Introduction - Biography of the Prophet Series","s":3700,"yt":"7P9_NBou34A"},{"id":"p6ih8YXbW2M","t":"حلقة 4 -مقدمة- سلسلة السيرة النبوية","s":2479,"yt":"p6ih8YXbW2M"},{"id":"YYLr_QcdBg4","t":"حلقة 5 | مقدمة | سلسلة السيرة النبوية","s":1916,"yt":"YYLr_QcdBg4"},{"id":"ZdmP30Xcp4k","t":"حلقة 6 -مقدمة- سلسلة السيرة النبوية","s":3379,"yt":"ZdmP30Xcp4k"},{"id":"r11lzV12-dE","t":"حلقة 7 -مقدمة- سلسلة السيرة النبوية","s":3903,"yt":"r11lzV12-dE"},{"id":"-LWCxTrlPtM","t":"حلقة 8 -مقدمة- سلسلة السيرة النبوية","s":3174,"yt":"-LWCxTrlPtM"},{"id":"IYVnjsY7khk","t":"حلقة 9 -من الميلاد إلى البعثة- سلسلة السيرة النبوية","s":2450,"yt":"IYVnjsY7khk"},{"id":"5DecaRyBtJg","t":"حلقة 10 -من الميلاد إلى البعثة- سلسلة السيرة النبوية","s":3820,"yt":"5DecaRyBtJg"},{"id":"XhNW2rv1Y_A","t":"حلقة 11 -من الميلاد إلى البعثة- سلسلة السيرة النبوية","s":2990,"yt":"XhNW2rv1Y_A"},{"id":"VzpnspXnB0k","t":"حلقة 12 -من الميلاد إلى البعثة- سلسلة السيرة النبوية","s":4087,"yt":"VzpnspXnB0k"},{"id":"9IwEQKP3OH8","t":"Episode 13 - From Birth to Prophethood - The Prophetic Biography Series","s":1598,"yt":"9IwEQKP3OH8"},{"id":"yyVoLFzBm9c","t":"حلقة 14 -من الميلاد إلى البعثة- سلسلة السيرة النبوية","s":2646,"yt":"yyVoLFzBm9c"},{"id":"RW605jlUkxk","t":"Episode 15 - From Birth to Mission - The Prophetic Biography Series","s":2342,"yt":"RW605jlUkxk"},{"id":"ZX_RUQs1y7M","t":"Episode 16 - From Birth to Mission - The Prophet's Biography Series","s":1064,"yt":"ZX_RUQs1y7M"},{"id":"dzcchcycDDc","t":"Episode 17 - From Birth to Mission - The Prophetic Biography Series","s":2364,"yt":"dzcchcycDDc"},{"id":"elvCxo3NIf8","t":"حلقة 18 -من الميلاد إلى البعثة- سلسلة السيرة النبوية","s":3128,"yt":"elvCxo3NIf8"},{"id":"idPGUrd4M3M","t":"حلقة 19 -من الميلاد إلى البعثة- سلسلة السيرة النبوية","s":3395,"yt":"idPGUrd4M3M"},{"id":"TwkJvFSWGWg","t":"Episode 20 - From Birth to Mission - The Prophetic Biography Series","s":4047,"yt":"TwkJvFSWGWg"},{"id":"G6CnFs2bN-o","t":"حلقة 21 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":2774,"yt":"G6CnFs2bN-o"},{"id":"caENgxYlYiA","t":"حلقة 22 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":4168,"yt":"caENgxYlYiA"},{"id":"J4NBVYLwQB0","t":"حلقة 23 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":3485,"yt":"J4NBVYLwQB0"},{"id":"bwjGaKasNKg","t":"Episode 24 - From the Prophetic Mission to the Migration - The Prophetic Biography Series - Sheik...","s":3700,"yt":"bwjGaKasNKg"},{"id":"3oHAsCSOd4o","t":"حلقة 25 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":2995,"yt":"3oHAsCSOd4o"},{"id":"9h35hADc244","t":"Episode 26 - From the Revelation to the Migration - The Prophetic Biography Series","s":3329,"yt":"9h35hADc244"},{"id":"qn1xFKVnng4","t":"حلقة 27 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":3297,"yt":"qn1xFKVnng4"},{"id":"V437QO6F2OU","t":"حلقة 28 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":3556,"yt":"V437QO6F2OU"},{"id":"TZYp2vGtG2M","t":"حلقة 29 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":3907,"yt":"TZYp2vGtG2M"},{"id":"IKvmzfv0NFs","t":"حلقة 30 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":4870,"yt":"IKvmzfv0NFs"},{"id":"vYCxmVtexgw","t":"Episode 31 - From the Mission to the Hijra - The Prophet's Biography Series","s":2763,"yt":"vYCxmVtexgw"},{"id":"XbAWYIKFy00","t":"حلقة 32 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":3690,"yt":"XbAWYIKFy00"},{"id":"HndDI3Zn-zc","t":"حلقة 33 -من البعثة إلى الهجره- سلسلة السيرة النبوية","s":3450,"yt":"HndDI3Zn-zc"},{"id":"U2iSUERszZw","t":"Episode 34 - From the Prophetic Mission to the Migration - The Prophetic Biography Series - Sheik...","s":3681,"yt":"U2iSUERszZw"},{"id":"yCL0t30uLqY","t":"Episode 35 - From the Mission to the Migration - Biography of the Prophet Series","s":3891,"yt":"yCL0t30uLqY"},{"id":"m7vXm4qHzgE","t":"حلقة 36 - من البعثة إلي الهجرة - سلسلة السيرة النبوية","s":2338,"yt":"m7vXm4qHzgE"},{"id":"_AU55Yzt-fk","t":"Episode 37 - From the Prophetic Mission to the Migration - The Prophetic Biography Series - Sheik...","s":3727,"yt":"_AU55Yzt-fk"},{"id":"9N2gl6teAeA","t":"Episode 38 - From the Mission to the Hijra - The Prophet's Biography Series","s":3849,"yt":"9N2gl6teAeA"},{"id":"zpa8H_gb2Wg","t":"حلقة 39 - سلسلة السيرة النبوية","s":1829,"yt":"zpa8H_gb2Wg"},{"id":"wXKyZ9YJxOk","t":"Episode 40 - The Prophetic Biography Series","s":3079,"yt":"wXKyZ9YJxOk"},{"id":"fcAF--B1M1M","t":"Episode 41 - The Prophetic Biography Series","s":5148,"yt":"fcAF--B1M1M"},{"id":"mL6peHC5J4o","t":"حلقة 42 - سلسلة السيرة النبوية","s":4462,"yt":"mL6peHC5J4o"},{"id":"TPKq081wtlE","t":"حلقة 43 - سلسلة السيرة النبوية","s":2948,"yt":"TPKq081wtlE"},{"id":"qjg8N9KwoHQ","t":"Episode 44 - The Prophetic Biography Series","s":3083,"yt":"qjg8N9KwoHQ"},{"id":"G3NurjHLxAc","t":"Episode 45 - Foundations of the New Society","s":1748,"yt":"G3NurjHLxAc"},{"id":"bXb_h3EDc8w","t":"حلقة 46 -أسس المجتمع الجديد","s":1980,"yt":"bXb_h3EDc8w"},{"id":"jTD-Q9v2aSM","t":"حلقة 47 | أسس المجتمع الجديد | سلسلة السيرة النبوية","s":3082,"yt":"jTD-Q9v2aSM"},{"id":"nS8Gj4RpSZw","t":"حلقة 48 | أسس المجتمع الجديد","s":3648,"yt":"nS8Gj4RpSZw"},{"id":"UI9LmBhuvFI","t":"حلقة 49 | أسس المجتمع الجديد | سلسلة السيرة النبوية","s":3425,"yt":"UI9LmBhuvFI"},{"id":"dLpxxq-AOGw","t":"حلقة 50 | أسس المجتمع الجديد | سلسلة السيرة النبوية","s":3963,"yt":"dLpxxq-AOGw"},{"id":"7IgTUMbAHRs","t":"Episode 51 | Foundations of the New Society","s":3473,"yt":"7IgTUMbAHRs"},{"id":"vXmpxvo8Iig","t":"Episode 52 | Foundations of the New Society","s":2079,"yt":"vXmpxvo8Iig"},{"id":"vvAu7YPBi6o","t":"حلقة 53 | أسس المجتمع الجديد","s":4349,"yt":"vvAu7YPBi6o"},{"id":"SYxRxDTNfUY","t":"حلقة 54 | الانتقال من كف الأيدي إلي الجهاد","s":2875,"yt":"SYxRxDTNfUY"},{"id":"Q_SAKNE_utc","t":"Episode 55 | Preparing for the Battle of Badr","s":2241,"yt":"Q_SAKNE_utc"},{"id":"YYMEmlXy-OY","t":"Episode 56 | Educating Muslims in Preparation for the Battle of Badr 1","s":3216,"yt":"YYMEmlXy-OY"},{"id":"IjKPU56coFE","t":"حلقة 57 | تربية المسلمين استعدادا لغزوة بدر 2","s":3766,"yt":"IjKPU56coFE"},{"id":"Xz28Fl1BrJs","t":"حلقة 58 | غزوة بدر 2 | سلسلة السيرة النبوية","s":4691,"yt":"Xz28Fl1BrJs"},{"id":"OWhdniuSkNQ","t":"حلقة 59 | غزوة بدر 3","s":3337,"yt":"OWhdniuSkNQ"},{"id":"cYetN7YX_Ck","t":"حلقة 60 | غزوة بدر 4","s":3502,"yt":"cYetN7YX_Ck"},{"id":"WhL4InVhx1Y","t":"Episode 61 | Battle of Badr 5","s":2951,"yt":"WhL4InVhx1Y"},{"id":"FTuyolPbeJg","t":"Episode 62 | The Battle of Badr 6","s":2519,"yt":"FTuyolPbeJg"},{"id":"AEsB2620EdU","t":"حلقة 63 | أعقاب وآثار غزوة بدر","s":2680,"yt":"AEsB2620EdU"},{"id":"DMopVk3nIHA","t":"حلقة 64 | غزوة أحد 1","s":4350,"yt":"DMopVk3nIHA"},{"id":"HSHWye8D5WE","t":"حلقة 65 | غزوة أحد 2","s":4416,"yt":"HSHWye8D5WE"},{"id":"-YWh4TaTWfw","t":"حلقة 66 | غزوة أحد 3 | سلسلة السيرة النبوية","s":2718,"yt":"-YWh4TaTWfw"},{"id":"XJwp35eVl1I","t":"حلقة 67 | غزوة أحد 4 | سلسلة السيرة النبوية","s":3813,"yt":"XJwp35eVl1I"},{"id":"wbMtw4jLuM4","t":"حلقة 68 | غزوة أحد 5 | سلسلة السيرة النبوية","s":3851,"yt":"wbMtw4jLuM4"},{"id":"ZoZ4ukqDGOg","t":"حلقة 69 | أعقاب غزوة أحد 1 | سلسلة السيرة النبوية","s":2918,"yt":"ZoZ4ukqDGOg"},{"id":"rwi4YXcimIY","t":"حلقة 70 | أعقاب غزوة أحد 2 | سلسلة السيرة النبوية","s":3271,"yt":"rwi4YXcimIY"},{"id":"RLW3DOIFRf8","t":"حلقة 71 | أعقاب غزوة أحد 3 | سلسلة السيرة النبوية","s":3602,"yt":"RLW3DOIFRf8"},{"id":"ISWXGuVbcAc","t":"حلقة 72 | أعقاب غزوة أحد 4 | سلسلة السيرة النبوية","s":3398,"yt":"ISWXGuVbcAc"},{"id":"8UIqacQ27Vg","t":"حلقة 73 | أعقاب غزوة أحد 5 | سلسلة السيرة النبوية","s":2676,"yt":"8UIqacQ27Vg"},{"id":"YIHsN4F7Y7I","t":"Episode 74 | Melting Classes in Civil Society","s":4015,"yt":"YIHsN4F7Y7I"},{"id":"U9cVr6W1WS0","t":"حلقة 75 | الفترة بعد غزوة أحد","s":3099,"yt":"U9cVr6W1WS0"},{"id":"-5O7jpS1cmE","t":"Episode 76 | The Battle of the Confederates 1","s":3528,"yt":"-5O7jpS1cmE"},{"id":"89YeydsY8CQ","t":"Episode 77 | Battle of the Trench 2","s":4426,"yt":"89YeydsY8CQ"}]}]},"lessons":[{"n":1,"id":"sXdQG3wtfnI","t":"تصنيع الله لشخصية رسول الله ﷺ","s":3456},{"n":2,"id":"eNEpGpeYHfo","t":"دور شخصية رسول الله ﷺ في إخراج الناس من الظلمات إلى النور","s":4573},{"n":3,"id":"kVWO3QcE-Z8","t":"تحضير النفوس لاستقبال النور من رسول الله ﷺ","s":2105},{"n":4,"id":"y7UGJA7Z_8s","t":"المشاعر السبعة الضرورية لاستقبال النور من رسول الله ﷺ","s":7861}]},{"label":"الخطوة الثانية","title":"اكتساب مؤهلات الخروج من الظلمات إلى النور","pl":"PLKd_OPEHWrqhc1w96vG_SlGvfjHFZVomy","level":2,"app":{"note":"بعد ما تخلص فيديوهات الخطوة، التطبيق العملي هو إنك تتفرج على السلسلة دي:","links":[{"url":"https://www.youtube.com/playlist?list=PLKd_OPEHWrqiQqZ7NDdxyUGlEErRs8K4a","title":"أركان الشخصية الإسلامية","meta":"قائمة تشغيل · 15 فيديو","pl":"PLKd_OPEHWrqiQqZ7NDdxyUGlEErRs8K4a","videos":[{"id":"Sg-haIzAiNQ","t":"العدالة مع النفس والآخرين | أركان الشخصية الإسلامية 01","s":1554,"yt":"Sg-haIzAiNQ"},{"id":"CI3lgdc1LE8","t":"بناء الأقوال والأفعال على التيقن والتثبت | أركان الشخصية الإسلامية 02","s":1298,"yt":"CI3lgdc1LE8"},{"id":"g96wlU3aNfw","t":"حب الخير للناس والخروج من الفردانية | أركان الشخصية الإسلامية 03","s":1701,"yt":"g96wlU3aNfw"},{"id":"B4m-Il0dsjs","t":"اليقظة وعدم القابلية للاستغلال | أركان الشخصية الإسلامية 04","s":1367,"yt":"B4m-Il0dsjs"},{"id":"VxkZkCjWX28","t":"إجلال المسلمين وحفظ كرامتهم | أركان الشخصية الإسلامية 05","s":1482,"yt":"VxkZkCjWX28"},{"id":"a4JrhJi0zYw","t":"الاحتراف والإتقان وقيمة العمل | أركان الشخصية الإسلامية 06","s":1573,"yt":"a4JrhJi0zYw"},{"id":"Ryg33KLTWpM","t":"التعفف وعدم التطلع لما في أيدي الناس | أركان الشخصية الإسلامية 07","s":1385,"yt":"Ryg33KLTWpM"},{"id":"iU6zzNHKlj0","t":"الحساسية اتجاه الوقت | أركان الشخصية الإسلامية 08","s":1481,"yt":"iU6zzNHKlj0"},{"id":"IeoZ8Ditg54","t":"قيمة الجمال | أركان الشخصية الإسلامية 09","s":1466,"yt":"IeoZ8Ditg54"},{"id":"YlUi5Lk2iSU","t":"النظام والتخلّص من الفوضى | أركان الشخصية الإسلامية 10","s":1286,"yt":"YlUi5Lk2iSU"},{"id":"FYuDlG5Q5_Y","t":"كتمان الأسرار | أركان الشخصية الإسلامية 11","s":1570,"yt":"FYuDlG5Q5_Y"},{"id":"OqAEkvxisNI","t":"حب الضعفاء والمساكين | أركان الشخصية الإسلامية 12","s":1131,"yt":"OqAEkvxisNI"},{"id":"IhTCiyQaJHY","t":"الورَع | أركان الشخصية الإسلامية 13","s":1551,"yt":"IhTCiyQaJHY"},{"id":"9JsweiQL8qg","t":"التطهّر من الكِبر، والالتزام بالتواضع | أركان الشخصية الإسلامية 14","s":1278,"yt":"9JsweiQL8qg"},{"id":"nqrsMlFDcNU","t":"الوفاء بالكلمة والعهد والوفاء للذكرى والعلاقة | أركان الشخصية الإسلامية 15","s":1434,"yt":"nqrsMlFDcNU"}]}]},"lessons":[{"n":1,"id":"AVSHwcJ-dJs","t":"المؤهلات الشخصية للإنسان الخارج من الظلمات","s":4038},{"n":2,"id":"LzMIXTLMciY","t":"شخصية الإنسان وأخلاقه هي مفتاح وصوله إلى الله","s":1956}]},{"label":"الخطوة الثالثة","title":"تحرير العقل وطريقة التفكير","pl":"PLKd_OPEHWrqjgR5bFP8vWCHAG8VyMqEKN","level":2,"app":{"note":"بعد ما تخلص فيديوهات الخطوة، التطبيق العملي هو إنك تتفرج على السلسلة دي:","links":[{"url":"https://www.youtube.com/playlist?list=PLzwteoVFs5pqAmQ4wXYRa4bS3qyMqrP9q","title":"دورة الأساس في بناء منهجية التفكير الإسلامي","meta":"قائمة تشغيل · 7 فيديو","pl":"PLzwteoVFs5pqAmQ4wXYRa4bS3qyMqrP9q","videos":[{"id":"GnJ9Y3A5nWg","t":"دورة الأساس في بناء منهجية التفكير الإسلامي 1","s":6343,"yt":"GnJ9Y3A5nWg"},{"id":"Nj9Uqr04-9o","t":"دورة الأساس في بناء منهجية التفكير الإسلامي 2","s":5969,"yt":"Nj9Uqr04-9o"},{"id":"29iC4m9ZyII","t":"دورة الأساس في بناء منهجية التفكير الإسلامي 3","s":6971,"yt":"29iC4m9ZyII"},{"id":"lpVI1X7B3s0","t":"دورة الأساس في بناء منهجية التفكير الإسلامي 4","s":6884,"yt":"lpVI1X7B3s0"},{"id":"gmBHD9quBnY","t":"دورة الأساس في بناء منهجية التفكير الإسلامي 6","s":6611,"yt":"gmBHD9quBnY"},{"id":"Zx1eUcwCVBc","t":"Foundations for Building an Islamic Thinking Methodology 7","s":6808,"yt":"Zx1eUcwCVBc"},{"id":"GiilCjYLe_A","t":"Fundamentals of Building an Islamic Thinking Methodology Course 8","s":3860,"yt":"GiilCjYLe_A"}]}]},"lessons":[{"n":1,"id":"9UFbW1Y6hQA","t":"تعلُم المنهج العلمي قبل تعلُم التوحيد","s":1956},{"n":2,"id":"q-2eQ4cOAFc","t":"قراءة الكون والحياة باسم الله","s":5297},{"n":3,"id":"od1JoCj__JY","t":"كمال منهج الإسلام في التفكير والتعلم","s":4216}]},{"label":"الخطوة الرابعة","title":"الارتباط بالله رب العالمين","pl":"PLKd_OPEHWrqjO7kvGERsgQH24D30xy1Fs","level":2,"app":{"note":"بعد ما تخلص فيديوهات الخطوة، التطبيق العملي هو إنك تتفرج على السلسلة دي:","links":[{"url":"https://www.youtube.com/playlist?list=PLuL-wv4AXo5N0Afe4LwqdRi9cXjS15TRn","title":"معرفة الله","meta":"قائمة تشغيل · 10 فيديو","pl":"PLuL-wv4AXo5N0Afe4LwqdRi9cXjS15TRn","videos":[{"id":"ow6ERmWEhDw","t":"معرفة الله | الحلقة ١","s":2036,"yt":"ow6ERmWEhDw"},{"id":"xumK_E5RR-c","t":"معرفة الله | الحلقة ٢","s":2173,"yt":"xumK_E5RR-c"},{"id":"lw12z13aGWw","t":"معرفة الله | الحلقة ٣","s":2157,"yt":"lw12z13aGWw"},{"id":"CO83YOS6etM","t":"معرفة الله | الحلقة ٤","s":2134,"yt":"CO83YOS6etM"},{"id":"minNXiVgElE","t":"معرفة الله | الحلقة ٥","s":1952,"yt":"minNXiVgElE"},{"id":"1pOhNiVDXbY","t":"معرفة الله | الحلقة ٦","s":2118,"yt":"1pOhNiVDXbY"},{"id":"rGrg0YAm_nI","t":"معرفة الله | الحلقة ٧","s":2038,"yt":"rGrg0YAm_nI"},{"id":"psZ_sr4dE7k","t":"معرفة الله | الحلقة ٨","s":2196,"yt":"psZ_sr4dE7k"},{"id":"ly32pXnJR2U","t":"معرفة الله | الحلقة ٩","s":2239,"yt":"ly32pXnJR2U"},{"id":"PgtOlWwgHaI","t":"معرفة الله | الحلقة ١٠","s":2350,"yt":"PgtOlWwgHaI"}]}]},"lessons":[{"n":1,"id":"41TwfSNqSXw","t":"ما معنى الارتباط برب العالمين ؟","s":3755},{"n":2,"id":"ZDUHb96BUiA","t":"كيف نصل إلى الإرتباط بالله رب العالمين","s":3423}]},{"label":"الخطوة الخامسة","title":"الارتباط بالنُسك والعبادة","pl":"PLKd_OPEHWrqj3yvirCIpuX3I9UhGxmW66","level":2,"app":{"note":"التطبيق العملي بيمتد شهر: درس كل يوم من السلسلة، وكل أسبوع ليه ذكر أو عبادة معينة تلتزم بيها.","links":[{"url":"https://www.youtube.com/playlist?list=PLKjDe6hXX8kWKTUJtRZp6fFRbrf04yY_Y","pl":"PLKjDe6hXX8kWKTUJtRZp6fFRbrf04yY_Y","videos":[{"id":"yEyR3pHtT_U","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | الحلقة الأولى","s":1017,"yt":"yEyR3pHtT_U"},{"id":"zey8O9FzM88","t":"كيف تتلذذ بالصلاة؟ | الجزء الأول | 2 | شعور الرجاء","s":999,"yt":"zey8O9FzM88"},{"id":"3JiYl1h1Tvg","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 3 | شعور الهيبة","s":920,"yt":"3JiYl1h1Tvg"},{"id":"7nWWceDZmJs","t":"كيف تتلذذ بالصلاة؟ | الجزء الأول | 4 | شعور المحبة (1)","s":862,"yt":"7nWWceDZmJs"},{"id":"9Baou0ruj4A","t":"How to Find Pleasure in Prayer? | Part 1 | 5 | The Feeling of Love 2","s":820,"yt":"9Baou0ruj4A"},{"id":"gHkvlrc1wEo","t":"How to Find Joy in Prayer? | Part One | 6 | The Feeling of Love 3","s":874,"yt":"gHkvlrc1wEo"},{"id":"P_qk8TYYNzs","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 7 | المفتاح السحري للخشوع","s":809,"yt":"P_qk8TYYNzs"},{"id":"y47PMoqHXQk","t":"How to Find Joy in Prayer | Part 1 | 8 | The Adhan","s":886,"yt":"y47PMoqHXQk"},{"id":"7fBYmfJuWOI","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 9 | أقسام الناس في الصلاة","s":903,"yt":"7fBYmfJuWOI"},{"id":"eAn2u3yXrio","t":"How to Enjoy Prayer? | Part 1 | 10 | Ablution","s":899,"yt":"eAn2u3yXrio"},{"id":"jj5U9ITJpOo","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 11 | نواقض الوضوء والوسوسة فيه","s":1003,"yt":"jj5U9ITJpOo"},{"id":"QQCNgtN5wCA","t":"How to Find Pleasure in Prayer | Part One | 12 | Conditions for the Validity of Prayer + Change Y...","s":870,"yt":"QQCNgtN5wCA"},{"id":"ugxGFgIwXj8","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 13 | تكبيرة الإحرام","s":830,"yt":"ugxGFgIwXj8"},{"id":"rsRcWSptlPI","t":"How to find pleasure in prayer? | Part 1 | 14 | Proper conduct before God","s":989,"yt":"rsRcWSptlPI"},{"id":"xVFpPTP0lsc","t":"How to Find Delight in Prayer? | Part One | 15 | Seeking Refuge (Isti'adhah)","s":774,"yt":"xVFpPTP0lsc"},{"id":"FHA7ueA1Q2Q","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 16 | سورة الفاتحة ( الآية 1 ، 2 )","s":877,"yt":"FHA7ueA1Q2Q"},{"id":"kUtNN8ND55U","t":"كيف تتلذذ بالصلاة؟ | الجزء الأول | 17 | سورة الفاتحة - الآية الثانية","s":834,"yt":"kUtNN8ND55U"},{"id":"XkyXZodYe6E","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 18 | سورة الفاتحة (الآية 3 )","s":837,"yt":"XkyXZodYe6E"},{"id":"G2mbfeDO4p4","t":"كيف تتلذذ بالصلاة؟ | الجزء الأول | 19 | سورة الفاتحة- الآية الرابعة","s":851,"yt":"G2mbfeDO4p4"},{"id":"dfr6Y9VHMbY","t":"كيف تتلذذ بالصلاة؟ | الجزء الأول | 20 | سورة الفاتحة الآية الخامسة","s":872,"yt":"dfr6Y9VHMbY"},{"id":"Tfji0dugCaA","t":"How to Find Joy in Prayer? | Part 1 | 21 | Surah Al-Fatiha (Verse 6)","s":966,"yt":"Tfji0dugCaA"},{"id":"FpefzSojH6k","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 22 | سورة الفاتحة ( الآية 7 )","s":986,"yt":"FpefzSojH6k"},{"id":"1VUFG23scs4","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 23 | الركوع","s":970,"yt":"1VUFG23scs4"},{"id":"u6Xe68KqI4k","t":"كيف تتلذذ بالصلاة؟ | الجزء الأول | 24 | الركوع (2)","s":984,"yt":"u6Xe68KqI4k"},{"id":"HA2uMg-JEUA","t":"How to Find Delight in Prayer? | Part 1 | 25 | Rising from Ruku'","s":941,"yt":"HA2uMg-JEUA"},{"id":"zJKTBfHkPs0","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 26 | السجود","s":957,"yt":"zJKTBfHkPs0"},{"id":"Hml4UfvUlQg","t":"How to Find Joy in Prayer | Part 1 | 27 | Prostration (2)","s":967,"yt":"Hml4UfvUlQg"},{"id":"HmFoVSiWFf4","t":"How to Enjoy Your Prayer? | Part 1 | 28 | The Sitting Between the Two Prostrations","s":947,"yt":"HmFoVSiWFf4"},{"id":"jPvgJes695c","t":"How to Find Joy in Prayer? | Part 1 | 29 | The Tashahhud Sitting","s":982,"yt":"jPvgJes695c"},{"id":"6kmUb_N67SA","t":"كيف تتلذذ بالصلاة ؟ | الجزء الأول | 30 | التشهد الأخير + أذكار ما بعد الصلاة","s":979,"yt":"6kmUb_N67SA"}],"title":"كيف تتلذذ بالصلاة؟ - الجزء الأول","meta":"قائمة تشغيل · 30 فيديو"}],"weeksTitle":"الأسابيع الأربعة","weeks":[{"id":"w1","t":"الأسبوع الأول · أذكار الصباح والمساء"},{"id":"w2","t":"الأسبوع الثاني · السنن الرواتب والضحى والوتر"},{"id":"w3","t":"الأسبوع الثالث · قيام الليل"},{"id":"w4","t":"الأسبوع الرابع · صيام الرواتب"}]},"lessons":[{"n":1,"id":"-gskeB7sLHI","t":"ركنية النسك والعبادة","s":3621},{"n":2,"id":"stkbKcmZQeY","t":"إعادة ترتيب الحياة على مقتضى العبادة","s":3462}]},{"label":"الخطوة السادسة","title":"الارتباط بالدار الآخرة","pl":"PLKd_OPEHWrqiXFAuRFDEvAIJyrBt7PE2f","level":2,"app":{"note":"بعد ما تخلص فيديوهات الخطوة، التطبيق العملي هو إنك تتفرج على السلسلة دي:","links":[{"url":"https://www.youtube.com/playlist?list=PLKd_OPEHWrqhmm93S2cKCSeHcLgq8k12A","pl":"PLKd_OPEHWrqhmm93S2cKCSeHcLgq8k12A","videos":[{"id":"-zGrV9qPWfk","t":"اختبار عملي تعرف به مدى ارتباطك بحياتك الآخرة | معايشة الدار الآخرة","s":378,"yt":"-zGrV9qPWfk"},{"id":"om4uTew9kAk","t":"استحضار القلوب قبل بدء رحلة معايشة الدار الآخرة","s":263,"yt":"om4uTew9kAk"},{"id":"NUNToY8MER4","t":"لماذا لا تمتلك في بيتك كتابًا يُحدثك عن حياتك الآخرة؟ | معايشة الدار الآخرة 03","s":185,"yt":"NUNToY8MER4"},{"id":"CjBCxMdY74o","t":"الارتباط بالآخرة هو وقود حركة المسلم في الدنيا | معايشة الدار الآخرة 04","s":972,"yt":"CjBCxMdY74o"},{"id":"hiS2mfRb9fU","t":"كيف يصيغ الارتباط بالآخرة حياة المسلم في الدنيا؟ | معايشة الدار الآخرة 05","s":1053,"yt":"hiS2mfRb9fU"},{"id":"T6hJkTS-_zI","t":"الإسلام له منهج خاص لصناعة اليقين في الآخرة | معايشة الدار الآخرة 06","s":335,"yt":"T6hJkTS-_zI"},{"id":"MGaXZVp25Tc","t":"البراهين المؤسسة لليقين في الدار الآخرة (1) | معايشة الدار الآخرة 07","s":1488,"yt":"MGaXZVp25Tc"},{"id":"u364sN7QX6Y","t":"البراهين المؤسسة لليقين في الدار الآخرة (2) | معايشة الدار الآخرة","s":1311,"yt":"u364sN7QX6Y"},{"id":"7b9-ZXnNdqQ","t":"البراهين المؤسسة لليقين في الدار الآخرة (3) | معايشة الدار الآخرة","s":1506,"yt":"7b9-ZXnNdqQ"},{"id":"pelxhCYotHA","t":"لماذا أكثر القرآن الكريم من ذكر تفاصيل الآخرة؟ | معايشة الدار الآخرة 10","s":805,"yt":"pelxhCYotHA"},{"id":"HFQJFcd7sL4","t":"من مات فقد قامت قيامته | معايشة الدار الآخرة 11","s":243,"yt":"HFQJFcd7sL4"},{"id":"9nQoUksBmsA","t":"حياة القبور: الأسئلة تفضح حقيقتك | معايشة الدار الآخرة 12","s":837,"yt":"9nQoUksBmsA"},{"id":"QTbXSWgCQBQ","t":"النفخة الأولى: إفناء الحياة ونهاية العوالم | معايشة الدار الآخرة 13","s":441,"yt":"QTbXSWgCQBQ"},{"id":"6-Jcd1RYpek","t":"لحظة البعث من القبور والحشر إلى أرض الحساب | معايشة الدار الآخرة 14","s":1381,"yt":"6-Jcd1RYpek"},{"id":"Vi5DNdGJATU","t":"الموقف في أرض المحشر | معايشة الدار الآخرة 15","s":1509,"yt":"Vi5DNdGJATU"},{"id":"dfoZo_ladlQ","t":"عندما سيدرك الناس تفاهة الدنيا | معايشة الدار الآخرة 16","s":440,"yt":"dfoZo_ladlQ"},{"id":"EmBNDD1jWjQ","t":"رحمات الله لأهل الإيمان يوم الفزع الأكبر| معايشة الدار الآخرة 17","s":1470,"yt":"EmBNDD1jWjQ"},{"id":"qmO07-lOmnc","t":"الوقفة الطويلة قبل بدء الحساب | معايشة الدار الآخرة 18","s":1351,"yt":"qmO07-lOmnc"},{"id":"9Q41WA8oiko","t":"أجيال البشر تتعرف على النبي محمد ﷺ | معايشة الدار الآخرة 19","s":818,"yt":"9Q41WA8oiko"},{"id":"L_MFswMt3cI","t":"مجيء الله سبحانه وتعالى وبدء الحساب | معايشة الدار الآخرة 20","s":257,"yt":"L_MFswMt3cI"},{"id":"nVZjuWjrPR4","t":"أنواع من الناس ستدخل الجنة بلا حساب | معايشة الدار الآخرة 21","s":424,"yt":"nVZjuWjrPR4"},{"id":"evzsZE5RGqI","t":"العدالة المطلقة تحاكم الكافرين | معايشة الدار الآخرة","s":1538,"yt":"evzsZE5RGqI"},{"id":"ffQyNLCAzw4","t":"لماذا لا يُمنح الخاسرون في الآخرة فرصة أخرى؟ | معايشة الدار الآخرة","s":424,"yt":"ffQyNLCAzw4"},{"id":"QtPE5a_27B0","t":"العدالة المطلقة يوم القيامة مع الذين خدموا الإنسانية ولم يؤمنوا بالإسلام | معايشة الدار الآخرة","s":809,"yt":"QtPE5a_27B0"},{"id":"tZ0gziZzVyY","t":"‎⁨ 🟠 الذين عاشوا وهم يحسبون أنهم يُحسنون صنعاً.. هل أنت منهم؟ | معايشة الدار الآخرة","s":527,"yt":"tZ0gziZzVyY"},{"id":"TppbmSqrrb8","t":"‎⁨ 🟠 كيف سيحاسب الله المؤمنين يوم القيامة؟ | معايشة الدار الآخرة","s":638,"yt":"TppbmSqrrb8"},{"id":"oAzY6mVcVMQ","t":"‎⁨ 🟠 كيف سيحاسب الله من لم تبلغه رسالة الإسلام يوم القيامة؟ | معايشة الدار الآخرة","s":204,"yt":"oAzY6mVcVMQ"},{"id":"QRBoSIayygk","t":"‎⁨ 🟠 صحائف الأعمال تطير إلى يد أصحابها | معايشة الدار الآخرة 28","s":865,"yt":"QRBoSIayygk"},{"id":"L7hTEX_4t80","t":"‎⁨ 🟠 يوم التغابن: حقوق الناس ومظالمهم تنهش الحسنات | معايشة الدار الآخرة 29","s":1480,"yt":"L7hTEX_4t80"},{"id":"QPaRKBJVTDE","t":"‎⁨ 🟠 اكتساب الحساسية اتجاه الحسنة والسيئة | معايشة الدار الآخرة 30","s":775,"yt":"QPaRKBJVTDE"},{"id":"wl0AOFxQhrQ","t":"‎⁨ 🟠 لحظة الميزان: لكل حسنة وسيئة وزن خاص | معايشة الدار الآخرة 31","s":559,"yt":"wl0AOFxQhrQ"},{"id":"TYI37Us20D8","t":"‎⁨ 🟠 السر في اختلاف وزن الأعمال | معايشة الدار الآخرة 32","s":2004,"yt":"TYI37Us20D8"},{"id":"DwIHZrOB8hI","t":"‎⁨ 🟠 عندما يتأرجح الميزان | معايشة الدار الآخرة 33","s":724,"yt":"DwIHZrOB8hI"},{"id":"51KDiRaNtVs","t":"‎⁨ 🟠 على أبواب النار - اللهم سلمنا منها | معايشة الدار الآخرة 34","s":1421,"yt":"51KDiRaNtVs"},{"id":"C5KM2JWXdCI","t":"الصراط وأحوال الناس في العُبور | معايشة الدار الآخرة 35","s":1515,"yt":"C5KM2JWXdCI"},{"id":"3jYJX_x5OAc","t":"العذابات النفسية والجسدية لأهل النار | معايشة الدار الآخرة 36","s":1417,"yt":"3jYJX_x5OAc"},{"id":"B0pLn-0ir9E","t":"أصحاب الأعراف .. وقضية الصراع بين الحق والباطل | معايشة الدار الآخرة 37","s":583,"yt":"B0pLn-0ir9E"},{"id":"yHD-Fuk_GfQ","t":"أهل الجنة: كيف عاشوا؟ وبماذا فازوا؟ | معايشة الدار الآخرة 38","s":1467,"yt":"yHD-Fuk_GfQ"},{"id":"vIKdEf6Un2Q","t":"نعيم أهل الجنة | معايشة الدار الآخرة 39","s":1932,"yt":"vIKdEf6Un2Q"},{"id":"kUbAEX8iZUM","t":"الفردوس الأعلى .. أمل المسلم العادي! | معايشة الدار الآخرة 40","s":692,"yt":"kUbAEX8iZUM"},{"id":"PQ35LaHeaDs","t":"وصية الأستاذ الشيخ في ختام هذه السلسلة المباركة | معايشة الدار الآخرة 41","s":385,"yt":"PQ35LaHeaDs"}],"title":"سلسلة معايشة الدار الآخرة","meta":"قائمة تشغيل · 41 فيديو"}]},"lessons":[{"n":1,"id":"zMoEKCsIozA","t":"الارتباط بالآخرة صناعة جديدة للوجدان الإنساني","s":4149},{"n":2,"id":"WZwlbXNBKg4","t":"كيف تُعيد الآخرة صياغة وجداننا ومشاعرنا وأحلامنا؟","s":4303}]},{"label":"الخطوة السابعة","title":"مقاومة المحبطات وصناعة القوة النفسية","pl":"PLKd_OPEHWrqgAxc3iPSV-bOhRCsBmhFaO","level":3,"app":{"note":"بعد ما تخلص فيديوهات الخطوة، التطبيق العملي هو إنك تتفرج على السلسلة دي (مرتبة من الأول):","links":[{"url":"https://www.youtube.com/playlist?list=PLB8fW8xiiYS-UccdbnztrZh0Nhfyb6EPI","pl":"PLB8fW8xiiYS-UccdbnztrZh0Nhfyb6EPI","videos":[{"id":"t7JtUejWhsU","t":"عن برنامج (البناء النفسي للمسلم)","s":344,"yt":"t7JtUejWhsU"},{"id":"pglCnRpUEfs","t":"إلى أين وصلنا في برنامج البناء النفسي للمسلم؟ ما هي المرحلة التمهيدية؟","s":201,"yt":"pglCnRpUEfs"},{"id":"NIwbq6nm0WA","t":"أنت يجب أن تأخذ بيد نفسك إلى الجنة!!","s":434,"yt":"NIwbq6nm0WA"},{"id":"fgSiZdBnXqE","t":"برنامج البناء النفسي للمسلم / اللقاء الأول / التحليل النفسي ليوم المسلم","s":10053,"yt":"fgSiZdBnXqE"},{"id":"yENLm0m0JeQ","t":"ماذا بعد قراءة فصل (النفس والسرداب)؟ | برنامج البناء النفسي للمسلم","s":2132,"yt":"yENLm0m0JeQ"},{"id":"-gY33BSXmfY","t":"بعد مرور ثلاثة أسابيع على البرنامج، ما أهم ما يجب أن ننتبه إليه؟","s":515,"yt":"-gY33BSXmfY"},{"id":"IIVU2X2EOqA","t":"لماذا خلقنا الله؟","s":4854,"yt":"IIVU2X2EOqA"},{"id":"MwEaR4WSQek","t":"كيف أزكّي صبري؟","s":5391,"yt":"MwEaR4WSQek"},{"id":"Z_QzmAxFZUw","t":"ماذا لو وجدت نفسك فجأة في طائرة!!!","s":183,"yt":"Z_QzmAxFZUw"},{"id":"B5Rs5zPsgNA","t":"رمضان والبناء النفسي","s":786,"yt":"B5Rs5zPsgNA"},{"id":"4gcRD_dN3NY","t":"الآثار النفسية لأركان الإيمان وأركان الإسلام","s":7910,"yt":"4gcRD_dN3NY"},{"id":"1PX72QL7Ehs","t":"مفاتيح القوة النفسية للمسلم","s":7871,"yt":"1PX72QL7Ehs"},{"id":"9xQiiBbqpx0","t":"فقه الاستدراك: وقفات شرعية ونفسية","s":6177,"yt":"9xQiiBbqpx0"},{"id":"7nkkxuEweI0","t":"فقه الرجولة في الزمن المعاصر","s":5532,"yt":"7nkkxuEweI0"},{"id":"HOe4Pe7yE68","t":"فقه نفس الأنثى في الزمن المعاصر","s":5162,"yt":"HOe4Pe7yE68"},{"id":"sByRinvl2VE","t":"وقفات مع فقه الاستبصار والتبصر","s":5228,"yt":"sByRinvl2VE"},{"id":"WH7WegZptjU","t":"المسلم والحياة: ملكات ومهارات لا بد منها (المجلس الثاني)","s":6388,"yt":"WH7WegZptjU"},{"id":"WsxycE1VqoI","t":"المسلم والحياة: ملكات ومهارات لابد منها (المجلس الثالث)","s":6892,"yt":"WsxycE1VqoI"},{"id":"o8_-eFnTS-c","t":"المسلم والحياة: ملكات ومهارات لا بد منها (المجلس الرابع)","s":4267,"yt":"o8_-eFnTS-c"}],"title":"برنامج (البناء النفسي للمسلم)","meta":"قائمة تشغيل · 19 فيديو"}]},"lessons":[{"n":1,"id":"Wkf4jbeqfRs","t":"لماذا نحتاج منهج كامل لمقاومة المحبطات ؟","s":2623},{"n":2,"id":"tOLatVQtmqg","t":"تأسيس القوة النفسية رغم ضعف العوامل المادية","s":1290},{"n":3,"id":"DCp7BqTeYwk","t":"وسائل الإسلام في مقاومة الإحباطات","s":305},{"n":4,"id":"XxqBJYhAps4","t":"رباعية الإحباطات التي سيعالجها منهج الإسلام","s":428},{"n":5,"id":"m9ajn8A91Nk","t":"القصص القرآني و دوره في صناعة القوة النفسية","s":1377},{"n":6,"id":"jLwFhjXoNuw","t":"أسس منهج الإسلام في صناعة القوة النفسية (فكر + عمل)","s":235},{"n":7,"id":"ThG1T9t5_04","t":"المعالجة الفكرية للإحباطات","s":3339},{"n":8,"id":"2owCCQ1G6fw","t":"المعالجة النفسية للإحباطات","s":1521},{"n":9,"id":"b3o3GXM12sA","t":"معالجة الإحباطات بالعمل - الجزء الأول","s":3054},{"n":10,"id":"aBq7pAUZZvw","t":"معالجة الإحباطات بالعمل - الجزء الثاني","s":2999},{"n":11,"id":"wPe-0R-hv3Q","t":"أسرار القوة النفسية عند الصحابة","s":4372}]},{"label":"الخطوة الثامنة","title":"إعادة صياغة الروابط والعلاقات","pl":"PLKd_OPEHWrqhNvnMcrfPHggQnhFh1vSEB","level":3,"app":{"note":"التطبيق العملي للخطوة دي تلات مهام:","weeksTitle":"المهام الثلاث","weeksUnit":"مهام","weeks":[{"id":"s10-1","t":"فلترة العلاقات واختيار ما كانت تقربني إلى الله طالما أنها ليس رحماً"},{"id":"s10-2","t":"جدولة صلة الرحم (زيارة شهرية لكل منطقة)"},{"id":"s10-3","t":"تعاهد الصحبة الصالحة (لقاء شهري واحد)"}]},"lessons":[{"n":1,"id":"t8FwsoTdcQU","t":"طبيعة العلاقة بين المؤمنين - الجزء الأول","s":4149},{"n":2,"id":"rD45s_GZM6Y","t":"طبيعة العلاقة بين المؤمنين - الجزء الثاني","s":3844},{"n":3,"id":"crnFDhqjWqw","t":"العوائق النفسية والاجتماعية المانعة من وحدة المؤمنين","s":3906},{"n":4,"id":"fR7qm3hpqeI","t":"إدارة العلاقات بين رابطة الإسلام والروابط الإنسانية الأخرى (الوطنية والقبلية والمؤسسية)","s":2937}]},{"label":"الخطوة التاسعة","title":"إنشاء لهفة التلقي والتعلّم","pl":"PLKd_OPEHWrqjHpAvWmFuvzZxO-1x9-pZx","level":3,"app":{"tasks":[{"id":"s11-1","t":"الاشتراك في دورة علمية (البناء المنهجي)"}]},"lessons":[{"n":1,"id":"r9tlmwGvWmk","t":"إنشاء لهفة التلقي والتعلم - الجزء الأول","s":4894},{"n":2,"id":"oAfNgoebFmQ","t":"إنشاء لهفة التلقي والتعلم - الجزء الثاني","s":3826}]},{"label":"الخطوة العاشرة","title":"تحديد مصادر التلقي","pl":"PLKd_OPEHWrqhmUC0V4PcYuIxtyuA0umG_","level":3,"app":{"tasks":[{"id":"s12-1","t":"البدء في كتاب \"تفسير السعدي\""}]},"lessons":[{"n":1,"id":"TyCPoka7bE4","t":"معاني الارتباط بالقرآن الكريم كمصدر وحيد للتلقي","s":4372},{"n":2,"id":"I-xNsUNi5jo","t":"مرجعية القرآن والمعارف الإنسانية الأخرى","s":2680}]},{"label":"الخطوة الحادية عشرة","title":"تزكية النفوس","pl":"PLKd_OPEHWrqjIZiCr0u_9IKNsXWe7fbR1","level":4,"app":{"note":"بعد ما تخلص فيديوهات الخطوة، التطبيق العملي هو إنك تتفرج على السلسلة دي:","links":[{"url":"https://www.youtube.com/playlist?list=PLZmiPrHYOIsTLkDfoVokFQSxPuJYZxV5k","pl":"PLZmiPrHYOIsTLkDfoVokFQSxPuJYZxV5k","videos":[{"id":"C31vQfB03qw","t":"تزكية النفس وأثرها على الإيمان","s":4863,"yt":"C31vQfB03qw"},{"id":"GPRWvzFaVVA","t":"اليقين والصديقية | سلسلة التزكية وأعمال القلوب (٢)","s":4623,"yt":"GPRWvzFaVVA"},{"id":"zLBzMkCoCKU","t":"التوكل و الاعتصام | سلسلة التزكية وأعمال القلوب (٣)","s":4240,"yt":"zLBzMkCoCKU"},{"id":"_i_vIY4w3so","t":"التوبة والإنابة | سلسلة التزكية وأعمال القلوب (4)","s":2690,"yt":"_i_vIY4w3so"},{"id":"1vKTuyKEaX0","t":"الخشية من الله | سلسلة التزكية وأعمال القلوب ٥","s":3342,"yt":"1vKTuyKEaX0"},{"id":"npJ_bbT-BDQ","t":"الرجاء | سلسلة التزكية وأعمال القلوب (٦)","s":2118,"yt":"npJ_bbT-BDQ"},{"id":"CerZeAb7V6Q","t":"أمراض القلوب | ١ | النفاق + طلب الجاه","s":4372,"yt":"CerZeAb7V6Q"},{"id":"pckFNIxE-Qk","t":"أمراض القلوب | ٢ | طلب الشهرة والكبر والحسد","s":3227,"yt":"pckFNIxE-Qk"}],"title":"أعمال القلوب وأمراضها وتزكية النفس","meta":"قائمة تشغيل · 8 فيديو"}]},"lessons":[{"n":1,"id":"InjzvAzAC9s","t":"تزكية النفوس .. لماذا ؟","s":2653},{"n":2,"id":"e7c8KwQmp_4","t":"تزكية النفوس هي الأساس الأول لبناء الأمة","s":3787},{"n":3,"id":"1rW9F9i-z9s","t":"المعالم الكبرى لمنهج التربية والتزكية في الإسلام","s":4268},{"n":4,"id":"5pYfO3jHDdc","t":"السمات الشخصية الأساسية للإنسان المستقيم","s":2920},{"n":5,"id":"L4XTv3S3ReE","t":"التصوف ومدارس تزكية النفوس","s":4736},{"n":6,"id":"7C1YRpuSYVI","t":"العناصر الثمانية للتربية الإسلامية","s":1863},{"n":7,"id":"vEUz6x6LicY","t":"مشروع المربي","s":929},{"n":8,"id":"b2MCWZAAsgQ","t":"تعقيبات هامة حول مشروع المربي","s":2163}]},{"label":"الخطوة الثانية عشرة","title":"فهم حقائق الإسلام الكبرى","pl":"PLKd_OPEHWrqi_51Q4xS0-JPJVjnHfYBnw","level":4,"app":{"tasks":[{"id":"s14-1","t":"الانطلاق بالشخصية التي اكتسبتها من خلال البرنامج في نفع الأمة الإسلامية"}]},"lessons":[{"n":1,"id":"fWk5sc5FuaU","t":"التصاعد من الفردانية إلى الرسالية","s":1976},{"n":2,"id":"227kBoCPZGE","t":"فهم حقائق الإسلام الكبرى | الجزء الأول","s":4554},{"n":3,"id":"ZwNyjH532CI","t":"فهم حقائق الإسلام الكبرى | الجزء الثاني","s":3237},{"n":4,"id":"8RBwap0itfU","t":"فهم حقائق الإسلام الكبرى | الجزء الثالث","s":3868}]},{"label":"الخطوة الثالثة عشرة","title":"خلق فريضة العمل الإسلامي","pl":"PLKd_OPEHWrqi5Oqe9eLbz33kvGN6FJfT_","level":4,"app":{"tasks":[{"id":"s15-1","t":"الانطلاق بما اكتسبته من خلال البرنامج في عمل إسلامي منتظم"}]},"lessons":[{"n":1,"id":"ooaJOdFd9ds","t":"خلق فريضة العمل لله | الجزء الأول","s":2697},{"n":2,"id":"CNx6uOKLc-U","t":"خلق فريضة العمل لله | الجزء الثاني","s":2745},{"n":3,"id":"oIdhJregTEY","t":"حياة المسلم هي حياة دينه","s":3689}]},{"label":"الخاتمة","title":"خاتمة البرنامج: وصايا ومراجعات منهجية","pl":"PLKd_OPEHWrqjM6HYgO1gCHwDT7zcJZqjF","level":5,"app":null,"lessons":[{"n":1,"id":"fY0sg4iwBA4","t":"الوصايا الخمس الكبرى لخريجي مدرسة الأستاذ العالم حازم صلاح أبو إسماعيل · ( إهداء لخريجي أين الطريق)","s":3569},{"n":2,"id":"JQNOXGzIlTo","t":"الوصية الخامسة لطلاب مدرسة الأستاذ الشيخ حازم صلاح أبوإسماعيل : تصفير المعارك مع المسلمين","s":527},{"n":3,"id":"ImkhS--bpWg","t":"الوصية الرابعة لطلاب مدرسة الأستاذ الشيخ حازم أبوإسماعيل: لا قيادة إلا للعلماء أو من رضيه العلماء","s":929},{"n":4,"id":"OTftJIjIbtg","t":"الوصية الثالثة لطلاب مدرسة الأستاذ حازم أبوإسماعيل: بناء الإيمان وبناء القوة قبل أي مشاريع سياسية","s":1254},{"n":5,"id":"ULGn42LdPTw","t":"الوصية الثانية لطلاب مدرسة الأستاذ الشيخ حازم أبوإسماعيل: الصبر وبذل الجهد وليس المنامات والأوهام","s":585},{"n":6,"id":"uIERaFyNXoM","t":"الوصية الأولى لطلاب مدرسة الأستاذ الشيخ حازم أبوإسماعيل: التبعية للرسالة وليس للأشخاص","s":271}]}]};
+const COLORS = ["#d92d20", "#e2620b", "#a16207", "#7a9a01", "#2f9e44", "#0e9f6e", "#0d9488", "#0891b2", "#0369a1", "#2563eb", "#4f46e5", "#7c3aed", "#9333ea", "#c026d3", "#db2777", "#e11d48"];
+const KEY = 'ayn-altareeq-v1';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
+if (!store.done) store.done = {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const pad2 = n => (n < 10 ? '0' + n : '' + n);
+const fmt = s => { const m = Math.round(s/60); if (m >= 60) { const h = Math.floor(m/60), r = m%60; return r ? h + ' س ' + r + ' د' : h + ' س'; } return m + ' د'; };
+const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wide = () => window.matchMedia('(min-width:900px)').matches;
+function appVids(st){ const o = []; ((st.app && st.app.links) || []).forEach(l => (l.videos || []).forEach(v => { if (!v.gap) o.push(v); })); ((st.app && st.app.weeks) || []).forEach(v => o.push(v)); ((st.app && st.app.tasks) || []).forEach(v => o.push(v)); return o; }
+const openApp = {};
+function stat(st){
+  let d = 0, sec = 0;
+  st.lessons.forEach(l => { if (store.done[l.id]) d++; else sec += l.s; });
+  appVids(st).forEach(v => { if (store.done['p' + v.id]) d++; else sec += (v.s || 0); });
+  return {done:d, total: st.lessons.length + appVids(st).length, left:sec};
+}
+
+let openIdx = -1;
+
+function update(){
+  let tot = 0, all = 0, cur = -1;
+  const ld = {}, la = {};
+  DATA.steps.forEach((st, i) => {
+    const s = stat(st), done = s.total > 0 && s.done === s.total;
+    tot += s.done; all += s.total;
+    const ld1 = st.lessons.filter(l => store.done[l.id]).length;
+    ld[st.level] = (ld[st.level] || 0) + ld1; la[st.level] = (la[st.level] || 0) + st.lessons.length;
+    const el = document.querySelector('.st[data-st="' + i + '"]');
+    if (el) {
+      el.classList.toggle('is-done', done);
+      el.querySelector('.pbar i').style.width = (s.total ? Math.round(s.done / s.total * 100) : 0) + '%';
+      el.querySelector('.meta .stt').textContent = done ? 'خلصت الخطوة' : (s.done ? 'شغال عليها · ' + s.done + ' من ' + s.total : 'لم تبدأ');
+    }
+    if (cur === -1 && !done) cur = i;
+  });
+  if (cur === -1) cur = DATA.steps.length - 1;
+  document.querySelectorAll('.st').forEach(el => el.classList.remove('is-current'));
+  const cel = document.querySelector('.st[data-st="' + cur + '"]');
+  if (cel) cel.classList.add('is-current');
+  const pct = all ? Math.round(tot / all * 100) : 0;
+  document.getElementById('ovBar').style.width = pct + '%';
+  document.getElementById('ovPct').textContent = pct + '%';
+  document.getElementById('ovTxt').textContent = tot + ' من ' + all;
+  const st0 = DATA.steps[cur];
+  document.getElementById('hereTxt').innerHTML = (tot === all)
+    ? 'خلصت الطريق كله. تقبل الله.'
+    : 'أنت عند <b>' + esc(st0.label) + '</b> — ' + esc(st0.title);
+  Object.keys(la).forEach(lv => {
+    const el = document.querySelector('[data-lvcount="' + lv + '"]');
+    if (el) el.textContent = ld[lv] + ' من ' + la[lv] + ' درس';
+  });
+  if (openIdx >= 0) refreshDetail();
+  return cur;
+}
+
+function detailHTML(i){
+  const st = DATA.steps[i], s = stat(st), c = COLORS[i];
+  const rows = st.lessons.map(l => {
+    const on = !!store.done[l.id];
+    return '<div class="lsn' + (on ? ' done' : '') + '" data-vid="' + l.id + '">' +
+      '<input type="checkbox" tabindex="-1"' + (on ? ' checked' : '') + '>' +
+      '<div class="ltxt"><div class="lname">' + esc(l.t) + '</div>' +
+      '<div class="lsub">الدرس ' + l.n + ' · ' + fmt(l.s) + '</div></div>' +
+      '<a class="play" href="https://www.youtube.com/watch?v=' + l.id + '&list=' + st.pl + '" target="_blank" rel="noopener" aria-label="افتح الدرس على يوتيوب">▶</a>' +
+      '</div>';
+  }).join('');
+  const linkBlocks = ((st.app && st.app.links) || []).map((l, li) => {
+    const vs = l.videos || [];
+    if (!vs.length) {
+      return '<a class="applink" href="' + l.url + '" target="_blank" rel="noopener">' +
+        '<span class="apl-ic">▶</span>' +
+        '<span class="apl-t"><b>' + esc(l.title) + '</b><small>' + esc(l.meta || 'افتح على يوتيوب') + '</small></span>' +
+        '<span class="apl-go">↗</span></a>';
+    }
+    const key = i + '|' + li;
+    const real = vs.filter(v => !v.gap).length;
+    const dn = vs.filter(v => !v.gap && store.done['p' + v.id]).length;
+    const vrows = vs.map((v, k) => {
+      if (v.gap) {
+        return '<div class="apv-row gap"><span class="apv-num">' + (k + 1) + '</span>' +
+          '<span class="apv-nm">' + esc(v.t) + '</span></div>';
+      }
+      const on = !!store.done['p' + v.id];
+      return '<div class="apv-row' + (on ? ' done' : '') + '" data-vid="p' + v.id + '">' +
+        '<input type="checkbox" tabindex="-1"' + (on ? ' checked' : '') + '>' +
+        '<span class="apv-num">' + (k + 1) + '</span>' +
+        '<span class="apv-nm" title="' + esc(v.t) + '">' + esc(v.t) + '</span>' +
+        (v.s ? '<span class="apv-dur">' + fmt(v.s) + '</span>' : '') +
+        (v.yt ? '<a class="apv-play" href="https://www.youtube.com/watch?v=' + v.yt + '&list=' + l.pl + '" target="_blank" rel="noopener" aria-label="افتح الفيديو">▶</a>' : '') +
+        '</div>';
+    }).join('');
+    return '<div class="apv' + (openApp[key] ? ' open' : '') + '" data-ap="' + key + '">' +
+      '<div class="apv-top">' +
+        '<button class="apv-hd" data-apv="' + key + '" aria-expanded="' + (openApp[key] ? 'true' : 'false') + '">' +
+          '<span class="apv-chev"><i class="c-closed">▾</i><i class="c-open">▴</i></span>' +
+          '<span class="apv-t">' + esc(l.title) + '</span>' +
+          '<span class="apv-n">' + dn + ' من ' + real + '</span>' +
+        '</button>' +
+        '<a class="apv-go" href="' + l.url + '" target="_blank" rel="noopener" title="افتح السلسلة على يوتيوب" aria-label="افتح السلسلة على يوتيوب">↗</a>' +
+      '</div>' +
+      '<div class="apv-body">' + vrows + '</div>' +
+      '</div>';
+  }).join('');
+  const wk = (st.app && st.app.weeks) || [];
+  let wkBlock = '';
+  if (wk.length) {
+    const wkey = i + '|w';
+    const wopen = openApp[wkey] !== false;
+    const wdn = wk.filter(v => store.done['p' + v.id]).length;
+    const wrows = wk.map((v, k) => {
+      const on = !!store.done['p' + v.id];
+      return '<div class="apv-row' + (on ? ' done' : '') + '" data-vid="p' + v.id + '">' +
+        '<input type="checkbox" tabindex="-1"' + (on ? ' checked' : '') + '>' +
+        '<span class="apv-num">' + (k + 1) + '</span>' +
+        '<span class="apv-nm">' + esc(v.t) + '</span>' +
+        '</div>';
+    }).join('');
+    wkBlock = '<div class="apv weeks' + (wopen ? ' open' : '') + '" data-ap="' + wkey + '">' +
+      '<div class="apv-top">' +
+        '<button class="apv-hd" data-apv="' + wkey + '" aria-expanded="' + (wopen ? 'true' : 'false') + '">' +
+          '<span class="apv-chev"><i class="c-closed">▾</i><i class="c-open">▴</i></span>' +
+          '<span class="apv-t">' + esc(st.app.weeksTitle || 'الأسابيع') + '</span>' +
+          '<span class="apv-n">' + wdn + ' من ' + wk.length + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="apv-body">' + wrows + '</div>' +
+      '</div>';
+  }
+  const tk = (st.app && st.app.tasks) || [];
+  const tkBlock = tk.length
+    ? '<div class="tasks">' + tk.map((v, k) => {
+        const on = !!store.done['p' + v.id];
+        return '<div class="apv-row' + (on ? ' done' : '') + '" data-vid="p' + v.id + '">' +
+          '<input type="checkbox" tabindex="-1"' + (on ? ' checked' : '') + '>' +
+          '<span class="apv-num">' + (k + 1) + '</span>' +
+          '<span class="apv-nm">' + esc(v.t) + '</span>' +
+          '</div>';
+      }).join('') + '</div>'
+    : '';
+  const app = st.app
+    ? '<div class="app filled"><h4>التطبيق العملي</h4>' +
+      (st.app.note ? '<p>' + esc(st.app.note) + '</p>' : '') +
+      ((linkBlocks || wkBlock) ? '<div class="applinks">' + linkBlocks + wkBlock + '</div>' : '') +
+      tkBlock + '</div>'
+    : '<div class="app"><h4>التطبيق العملي</h4><p>مكان محفوظ لتطبيق الخطوة. هيتحط هنا أول ما يوصل منك، ومش هتألف منه حاجة.</p></div>';
+  return '<div class="detail" style="--c:' + c + '">' +
+    '<div class="dh"><span class="badge2">' + pad2(i+1) + '</span>' +
+    '<div class="dht"><div class="lab2">' + esc(st.label) + '</div><h3>' + esc(st.title) + '</h3></div>' +
+    '<button class="x" data-close="1" aria-label="إغلاق">×</button></div>' +
+    '<div class="dmeta"><span id="dCnt">' + s.done + ' من ' + s.total + '</span><span id="dLeft">' +
+      (s.done === s.total ? 'الخطوة خلصت' : 'باقي ' + fmt(s.left)) + '</span></div>' +
+    '<div class="pbar"><i id="dBar" style="width:' + (s.total ? Math.round(s.done/s.total*100) : 0) + '%"></i></div>' +
+    '<a class="plink" href="https://www.youtube.com/playlist?list=' + st.pl + '" target="_blank" rel="noopener">قائمة التشغيل على يوتيوب ↗</a>' +
+    '<div class="lessons">' + rows + '</div>' + app + '</div>';
+}
+
+function refreshDetail(){
+  const st = DATA.steps[openIdx], s = stat(st);
+  const c = document.getElementById('dCnt'), l = document.getElementById('dLeft'), b = document.getElementById('dBar');
+  if (!c) return;
+  c.textContent = s.done + ' من ' + s.total;
+  l.textContent = s.done === s.total ? 'الخطوة خلصت' : 'باقي ' + fmt(s.left);
+  b.style.width = (s.total ? Math.round(s.done / s.total * 100) : 0) + '%';
+  document.querySelectorAll('.detail [data-vid]').forEach(row => {
+    row.classList.toggle('done', !!store.done[row.dataset.vid]);
+    const inp = row.querySelector('input');
+    if (inp) inp.checked = !!store.done[row.dataset.vid];
+  });
+  document.querySelectorAll('.detail .apv').forEach(box => {
+    const rows = box.querySelectorAll('.apv-row:not(.gap)');
+    const n = box.querySelectorAll('.apv-row.done:not(.gap)').length;
+    box.querySelector('.apv-n').textContent = n + ' من ' + rows.length;
+  });
+}
+
+function clearDetail(){
+  document.querySelectorAll('.dhold').forEach(d => d.remove());
+  const pc = document.getElementById('panelCol');
+  if (pc) pc.innerHTML = '<div class="phint">اختار محطة من الطريق على اليمين، وهتظهر دروسها هنا.</div>';
+  document.querySelectorAll('.st.sel').forEach(el => el.classList.remove('sel'));
+}
+
+function openDetail(i){
+  clearDetail();
+  const row = document.querySelector('.st[data-st="' + i + '"]');
+  if (wide()) {
+    document.getElementById('panelCol').innerHTML = detailHTML(i);
+  } else {
+    const holder = document.createElement('div');
+    holder.className = 'dhold';
+    holder.innerHTML = detailHTML(i);
+    row.insertAdjacentElement('afterend', holder);
+    const y = window.scrollY + holder.getBoundingClientRect().top - 70;
+    window.scrollTo({ top: Math.max(0, y), behavior:'smooth' });
+  }
+  row.classList.add('sel');
+  openIdx = i;
+}
+
+function closeDetail(){ openIdx = -1; clearDetail(); }
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) { closeDetail(); return; }
+  const hd = e.target.closest('[data-apv]');
+  if (hd) {
+    const k = hd.dataset.apv, box = hd.closest('.apv');
+    const nowOpen = !box.classList.contains('open');
+    openApp[k] = nowOpen;
+    box.classList.toggle('open', nowOpen);
+    hd.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+    return;
+  }
+  const row = e.target.closest('[data-vid]');
+  if (row && !e.target.closest('.play') && !e.target.closest('.apv-play')) {
+    const vid = row.dataset.vid;
+    if (store.done[vid]) delete store.done[vid]; else store.done[vid] = 1;
+    save(); refreshDetail(); update(); return;
+  }
+  const st = e.target.closest('.st');
+  if (st) { const i = +st.dataset.st; if (openIdx === i) closeDetail(); else openDetail(i); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDetail();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('st')) {
+    e.preventDefault(); openDetail(+e.target.dataset.st);
+  }
+});
+document.getElementById('reset').addEventListener('click', () => {
+  if (confirm('تمسح كل التقدم المسجل في الملف ده؟')) { store.done = {}; save(); update(); }
+});
+
+const cur = update();
+</script>
+</body>
+</html>
