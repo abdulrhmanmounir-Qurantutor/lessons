@@ -279,106 +279,64 @@ li{display:block}
   // the boxing blocks, three days each, in order: the movements, then the ten combos,
   // then shadowboxing. Combination rows name the manual they come from.
   var BOX = [
-    { t: "move", n: "Footwork",
-      cue: "Step forward, step back, pivot both feet. Never cross your feet, guard stays up." },
-    { t: "move", n: "Footwork under pressure",
-      cue: "The same steps against someone moving: enter on the angle, pivot out, never straight back. Guard up the whole way." },
-    { t: "move", n: "Jab",
-      cue: "Lead hand straight out and back on the same line, fist turned at the end." },
-    { t: "move", n: "Cross (and the one-two)",
-      cue: "Rear hip and heel turn with the punch, chin behind the shoulder. Jab first, cross behind it." },
-    { t: "move", n: "Hook",
-      cue: "Elbow at shoulder height, turn the lead foot, hips carry the arm." },
-    { t: "move", n: "Uppercut",
-      cue: "Drop the shoulder, drive up from the legs, keep it short." },
-    { t: "move", n: "Slip",
-      cue: "Small turn of the shoulder and hips, head off the centre line, eyes on him. No bending at the waist." },
-    { t: "move", n: "Duck and roll under",
-      cue: "Bend the knees, not the back. Drop under the punch and come up on the other side." },
-    { t: "move", n: "Block, parry, catch",
-      cue: "Block with the forearm, parry with the palm, catch the kick on the forearm. Stay in your stance." },
-    { t: "move", n: "Step-off and angles",
-      cue: "After every block, step off at 45 degrees. Never stay in front of him." },
-    { t: "move", n: "Front kick",
-      cue: "Knee up first, then extend. Toes up, push the hip through, pull the leg back." },
-    { t: "move", n: "Roundhouse",
-      cue: "Turn the standing foot, knee across, hip over the top." },
-    { t: "move", n: "Axe kick",
-      cue: "Leg up straight and high, then the heel comes down on him from the top. Push the hip forward so it lands in front of you." },
-    { t: "move", n: "Backfist and hooked kick",
-      cue: "Backfist across on the turn, then the hooked kick follows the same turn: knee leading, heel whipping through." },
-    { t: "move", n: "Kick defence",
-      cue: "Block with your shin or forearm, then step off at an angle. Never stay in front of it." },
-    { t: "combo", n: "Double jab to the head",
-      src: "Boxing Canada, Instruction Beginners 5.12" },
-    { t: "combo", n: "The one-two: jab then straight power punch",
-      src: "Boxing Canada, Instruction Beginners 5.13" },
-    { t: "combo", n: "Block or parry the jab, counter with the straight lead to the head",
-      src: "England Boxing Level 1, counter punching" },
-    { t: "combo", n: "Lead hook to the head, rear straight to the head",
-      src: "AIBA Coaches Manual 2.5.5" },
-    { t: "combo", n: "Lead straight, rear straight, lead hook to the head",
-      src: "AIBA Coaches Manual 2.5.5" },
-    { t: "combo", n: "Layback then rear straight to the head",
-      src: "England Boxing Level 1" },
-    { t: "combo", n: "Jab, cross, axe kick",
-      src: "WAKO Programme for Kickboxing, combinations" },
-    { t: "combo", n: "Front leg front kick, axe kick with the rear leg",
-      src: "WAKO Programme for Kickboxing" },
-    { t: "combo", n: "Front leg roundhouse, back hand strike, cross",
-      src: "WAKO Programme for Kickboxing" },
-    { t: "combo", n: "Front leg roundhouse, hooked kick, cross",
-      src: "WAKO Programme for Kickboxing" },
-    { t: "shadow", n: "Shadowboxing", reps: "5 x 60 = 300 punches",
-      cue: "Five rounds, everything you know, one pace. Punch, move your feet, guard up between combinations." },
-    { t: "shadow", n: "Fight shadowboxing", reps: "6 x 80 = 480 punches",
-      cue: "Six rounds, someone in front of you the whole time. Block, answer, step off, and no long rests until the last round." }
+    { t: "move", n: "Stance and footwork", cue: "Feet shoulder-width, lead foot forward, chin down, hands up. Then move in it: step forward, step back, pivot both feet, never crossing them." },
+    { t: "move", n: "Jab", cue: "Lead hand straight out and back on the same line, fist turned at the end. Step with it." },
+    { t: "move", n: "Cross", cue: "Rear hip and heel turn with the punch, chin behind the shoulder. The second half of the 1-2." },
+    { t: "move", n: "Hook", cue: "Elbow at shoulder height, turn the lead foot, hips carry the arm." },
+    { t: "move", n: "Uppercut", cue: "Drop the shoulder, drive up from the legs, keep it short." },
+    { t: "move", n: "Hook to the body", cue: "Same turn as the head hook, but bend the knees and drop the level: elbow at the ribs, palm turning up as it lands." },
+    { t: "move", n: "Slip", cue: "Small turn of the shoulder and hips, head off the centre line, eyes on him. No bending at the waist." },
+    { t: "move", n: "Duck", cue: "Bend the knees, not the back. Drop under the punch and come up on the other side." },
+    { t: "move", n: "Block and parry", cue: "Block with the forearm, parry with the palm. Stay in your stance and keep your eyes on him." },
+    { t: "move", n: "Angular exit", cue: "After every exchange, step off at 45 degrees. Never stay in front of him." },
+    { t: "move", n: "Teep (front kick)", cue: "Knee up first, then extend. Toes up, push the hip through, pull the leg back." },
+    { t: "move", n: "Roundhouse", cue: "Turn the standing foot, knee across, hip over the top, shin through the target." },
+    { t: "move", n: "Low kick", cue: "Rear leg, turned standing foot, shin through the outside of the thigh. Hip over the top, hands stay up." },
+    { t: "move", n: "High kick", cue: "Same turn as the roundhouse, but the hip lifts and the shin comes over the shoulder line. Push the standing foot, do not lean back." },
+    { t: "combo", n: "1-2", cue: "The first combination: lead hand to open him, rear hand to land." },
+    { t: "combo", n: "1-2-3", cue: "The hook comes on the same turn the cross finishes on." },
+    { t: "combo", n: "1-2-3-2", cue: "Back to the rear hand to close it, after the hook brings his guard across." },
+    { t: "combo", n: "1-2, slip, 2", cue: "The slip is the answer to what comes back after the 1-2." },
+    { t: "combo", n: "1-2, duck, 2-3", cue: "Duck under, come up on the other side, and answer with two." },
+    { t: "combo", n: "1-2, block or parry, 1-2", cue: "Take his answer on the forearm or the palm, then put the same two back on him." },
+    { t: "combo", n: "1-2, exit on an angle, 2", cue: "Leave the line before the second cross, so it lands from the side." },
+    { t: "combo", n: "1-2, teep, roundhouse", cue: "The teep buys the distance for the kick behind it." },
+    { t: "combo", n: "1-2, uppercut, low kick", cue: "Hands bring his guard up, the kick goes under it." },
+    { t: "combo", n: "1-2, hook to the body, high kick", cue: "The body hook drops his elbow, the high kick comes over the top." }
   ];
 
-  // merged video map: playlist 1, then playlist 2, then coach channels.
-  // each entry carries its own start and end; the player is stopped at the end in code
-  // x:1 marks the three exception sources
+  // clips: only the two playlists, and only where a clip teaches that movement.
+  // the five basics he allowed any source for run whole, labelled as another source
   var VID = {
-    "Footwork": {id:"1-EVNlNZiks", s:0, e:153, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do Footwork | Kickboxing Lessons", d:"2:33"},
-    "Footwork under pressure": {id:"2m64qiJVtRs", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"How to Fight Pressure Fighters in Boxing (AND WIN!!)", d:"5:16"},
+    "Stance and footwork": {id:"1-EVNlNZiks", s:0, e:153, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do Footwork | Kickboxing Lessons", d:"2:33"},
     "Jab": {id:"7PGEGcTHHmg", s:0, e:99, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Jab | Kickboxing Lessons", d:"1:39"},
-    "Cross (and the one-two)": {id:"hWI6ojJzBww", s:14, e:45, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Jab Cross | Kickboxing Lessons", d:"1:30"},
+    "Cross": {id:"hWI6ojJzBww", s:14, e:45, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Jab Cross | Kickboxing Lessons", d:"1:30"},
     "Hook": {id:"ToHtpegEhKI", s:0, e:125, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Hook | Kickboxing Lessons", d:"2:05"},
     "Uppercut": {id:"6F_6OExW5-I", s:0, e:102, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do an Uppercut | Kickboxing Lessons", d:"1:42"},
     "Slip": {id:"KeSDPCbfvok", s:0, e:165, tl:"Playlist 2 (Hastings Kombat Academy)", ch:"Hastings Kombat Academy", t:"Kickboxing Tutorial | Red Belt Slip Technique", d:"2:45"},
-    "Duck and roll under": {id:"ReD58z0jFJM", s:244, e:326, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"How to Defend Any Punch in Boxing (2026 Update)", d:"10:01"},
-    "Block, parry, catch": {id:"m1OgUtZj-vs", s:0, e:189, tl:"Playlist 2 (Hastings Kombat Academy)", ch:"Hastings Kombat Academy", t:"Kickboxing Tutorial | Red Belt Defence Parring", d:"3:09"},
-    "Step-off and angles": {id:"Fae8OZ3SugI", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Gabriel Varga", t:"How & When To Pivot | Out Maneuver Your Opponent", d:"8:53"},
-    "Front kick": {id:"LXTguEsVWvs", s:0, e:163, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Front Kick | Kickboxing Lessons", d:"2:43"},
+    "Block and parry": {id:"m1OgUtZj-vs", s:0, e:189, tl:"Playlist 2 (Hastings Kombat Academy)", ch:"Hastings Kombat Academy", t:"Kickboxing Tutorial | Red Belt Defence Parring", d:"3:09"},
+    "Teep (front kick)": {id:"LXTguEsVWvs", s:0, e:163, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Front Kick | Kickboxing Lessons", d:"2:43"},
     "Roundhouse": {id:"R0WcFxtKFj8", s:0, e:336, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Roundhouse Kick | Kickboxing Lessons", d:"5:36"},
-    "Axe kick": {id:"7miziHP2RFw", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Gabriel Varga", t:"AXE KICK", d:"9:43"},
-    "Backfist and hooked kick": {id:"EIibo7aTpys", s:0, e:171, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Spinning Back Fist | Kickboxing Lessons", d:"2:51"},
-    "Kick defence": {id:"4nWEnuPdgEg", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Gabriel Varga", t:"STOP Checking Roundhouse Kicks WRONG", d:"4:46"},
-    "Double jab to the head": {id:"ZNPWRNhvhBs", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Gabriel Varga", t:"Why Throwing A Double Jab Can Be SOOO Dangerous", d:"5:51"},
-    "The one-two: jab then straight power punch": {id:"hWI6ojJzBww", s:6, e:87, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Jab Cross | Kickboxing Lessons", d:"1:30"},
-    "Block or parry the jab, counter with the straight lead to the head": {id:"5RBSntR6_os", s:509, e:559, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
-    "Lead hook to the head, rear straight to the head": {id:"5RBSntR6_os", s:2795, e:2841, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
-    "Lead straight, rear straight, lead hook to the head": {id:"5RBSntR6_os", s:1127, e:1160, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
-    "Layback then rear straight to the head": {id:"QWQDuxTRpeY", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"How to Lean Back in Boxing (secret method)", d:"8:56"},
-    "Jab, cross, axe kick": {id:"AEecRznosBY", s:0, e:231, tl:"Coach channel (carried from the previous file)", ch:"DieKickboxtrainer (CKTEAM, Cologne/Bonn/Siegburg)", t:"Kickbox Training #49 - Ax Kick Combo / Kickboxen / Boxen lernen / Köln / Fitness", d:"3:51"},
-    "Front leg front kick, axe kick with the rear leg": {id:"_uyoyeZxCM0", s:0, e:227, tl:"Coach channel (carried from the previous file)", ch:"X Martial Arts Schools", t:"Technique Tuesday - Rear front kick, Rear axe kick combo", d:"3:47", x:1, n:"Both kicks come off the same rear leg, as a drill for height and speed. The plan's combo is a front-leg front kick followed by a rear-leg axe kick, so the legs differ, but the order and the two strikes are the same."},
-    "Front leg roundhouse, back hand strike, cross": {id:"PtSzNSROiNE", s:0, e:91, tl:"Coach channel (carried from the previous file)", ch:"Kickboxing (free lesson series); instructor Mike Mallon, Clearwater Kung Fu Center", t:"Kickboxing : 4-Move Combos - Roundhouse, Back-Fist, Hook, Reverse Punch", d:"1:31", x:1, n:"Adds one hook punch between the back fist and the finishing cross, and the kick is a jump-switch round kick rather than a plain front-leg roundhouse. The roundhouse, the back fist and the cross are all there in that order."},
-    "Front leg roundhouse, hooked kick, cross": {id:"i2SmHjlkpIQ", s:0, e:68, tl:"Coach channel (carried from the previous file)", ch:"Luke Thom Kickboxing", t:"Cross, Round Kick, Hook Kick | No. 152", d:"1:08", x:1, n:"Same three strikes, different order: the cross comes first and the hook kick finishes. The plan's combo is roundhouse, hooked kick, then cross."}
+    "Hook to the body": {id:"yiVCnZJBXFI", s:0, e:0, tl:"Other source", ch:"Hayabusa", t:"How To Throw A Body Hook | Striking Basics Series | Kickboxing", d:"3:29"},
+    "Duck": {id:"zvI2qR6cTq4", s:0, e:0, tl:"Other source", ch:"Coach Pillow Fists", t:"How to: Boxing Head Movement (Slip, Roll, Pull, Duck)", d:"3:47"},
+    "Angular exit": {id:"cq8axoVPWXE", s:0, e:0, tl:"Other source", ch:"Precision Striking", t:"How to Create an Angle in Boxing", d:"0:54"},
+    "Low kick": {id:"TbSqX1QJ_CE", s:0, e:0, tl:"Other source", ch:"Natan Levy", t:"How to throw the perfect low kick", d:"1:42"},
+    "High kick": {id:"hMEk3CpKWAI", s:0, e:0, tl:"Other source", ch:"Warrior Collective (Stuart Tomlinson)", t:"Traditional Muay Thai - How to High Kick on the Bag with Yoddecha Sityodtong", d:"3:46"}
   };
-
   var MOVE_LIST = BOX.filter(function(b){ return b.t === "move"; });
   var COMBO_LIST = BOX.filter(function(b){ return b.t === "combo"; });
 
   // ---- five phases, and three review days after each one ----
   // a review day is a comprehensive pass over the phase that just ended, the same session
-  // three days running. The review days are boxing days, so the alternation runs through them.
-  var PHASE_BLOCKS = [5, 5, 5, 5, 7];
+  // three days running. The review days are boxing days, so the rhythm runs through them.
+  var PHASE_BLOCKS = [5, 5, 5, 5, 4];
+  var REVIEW_AFTER = 3;   // phases 1, 2 and 3 end with three review days; 4 and 5 do not
   var PHASE_LABELS = [
-    "Footwork to Hook",
-    "Uppercut to Step-off and angles",
-    "Front kick to Kick defence",
-    "the first five combinations",
-    "the last five combinations and both shadowboxing blocks"
+    "Stance and footwork to the Uppercut",
+    "The body hook to the Angular exit",
+    "Teep to the first combination",
+    "Combinations 2 to 6",
+    "Combinations 7 to 10"
   ];
 
   function reviewBlock(phase, blocks){
@@ -396,7 +354,8 @@ li{display:block}
     var at = 0;
     for (var p = 0; p < PHASE_BLOCKS.length; p++){
       for (var k = 0; k < PHASE_BLOCKS[p]; k++) BOXSEQ.push(BOX[at++]);
-      BOXSEQ.push(reviewBlock(p + 1, BOXSEQ.slice(BOXSEQ.length - PHASE_BLOCKS[p])));
+      // review days only after the three teaching phases: the combinations are their own revision
+      if (p < REVIEW_AFTER) BOXSEQ.push(reviewBlock(p + 1, BOXSEQ.slice(BOXSEQ.length - PHASE_BLOCKS[p])));
     }
   })();
 
@@ -408,13 +367,17 @@ li{display:block}
   }
 
   var BOX_DAYS = BOXSEQ.length * DAYS_PER_ITEM;    // 96 boxing days: 32 blocks of three
-  var GYM_DAYS = BOX_DAYS;                        // 96 gym days, one for one
-  var DAY_COUNT = GYM_DAYS + BOX_DAYS;            // 192 numbered days
-  var GYM_STEPS = Math.ceil(GYM_DAYS / 3);        // 32 ladder steps, one every three gym days
+  var GYM_DAYS = Math.round(BOX_DAYS * 2 / 3);    // 54 gym days: two for every three boxing days
+  var DAY_COUNT = GYM_DAYS + BOX_DAYS;            // 135 numbered days
+  var GYM_STEPS = Math.ceil(GYM_DAYS / 2);        // 27 ladder steps, one every two gym days
 
   // day 1 gym, day 2 boxing, day 3 gym ... so each track counts its own days 1..81
-  function isGymDay(n){ return n % 2 === 1; }
-  function trackDay(n){ return isGymDay(n) ? (n + 1) / 2 : n / 2; }
+  // three boxing days, then two gym days, repeating
+  function isGymDay(n){ return ((n - 1) % 5) >= 3; }
+  function trackDay(n){
+    var cyc = Math.floor((n - 1) / 5), pos = (n - 1) % 5;
+    return isGymDay(n) ? (cyc * 2 + (pos - 3) + 1) : (cyc * 3 + pos + 1);
+  }
 
   // the five most recent movements before boxing block bi, newest first
   function recentMoves(bi){
@@ -431,6 +394,14 @@ li{display:block}
     return (bi + 1 < BOXSEQ.length) ? BOXSEQ[bi + 1].n : "";
   }
 
+  var GYM_START = 8;      // working reps on the first step
+  var PRESS_START = 3;    // the overhead press is the heavy one, so it starts at three
+  var HOLD_START = 20;    // seconds, climbing two a step
+
+  function wkReps(s){ return GYM_START + (s - 1); }
+  function pressReps(s){ return PRESS_START + (s - 1); }
+  function holdSecs(s){ return HOLD_START + (s - 1) * 2; }
+
   var GYM = [
     { tag: "Gym 1", title: "Back + Arms", items: [
       { n: "Dumbbell Overhead Press", special: "press",
@@ -440,54 +411,31 @@ li{display:block}
       { n: "Hammer Curl",
         cue: "Palms facing each other, elbows pinned to your sides. Lower slowly, no swinging." }
     ]},
-    { tag: "Gym 2", title: "Chest + Legs + Abs", items: [
+    { tag: "Gym 2", title: "Abs + Chest + Legs", items: [
+      { n: "Dumbbell Russian Twist",
+        cue: "Sit with one dumbbell at your chest, lean back a little, turn it to each side under control. Ribs down, no swinging." },
       { n: "Dumbbell Floor Press",
         cue: "Lie on the floor, elbows at 45 degrees. Press up, lower until the triceps touch the floor." },
       { n: "Squat",
         cue: "Dumbbells at your shoulders, feet shoulder-width. Sit down between your heels, chest tall, drive up through the whole foot." },
-      { n: "Hanging Leg Raise",
-        cue: "Hang from the bar, knees up to your chest. No swinging, lower with control." }
-    ]},
-    { tag: "Gym 3", title: "Static Holds", holds: true, items: [
-      { n: "Dead Hang on the Bar",
-        cue: "Full grip, shoulders active, ribs down. Breathe. Step down before your grip fails." },
-      { n: "Plank",
-        cue: "Elbows under shoulders, glutes tight, one straight line from head to heels." }
-    ]}
+          ]}
   ];
-
-  // gym: the same three sessions on a loop. One more rep every three gym days, no ceiling.
-  var GYM_START = 8;      // working reps on the first step
-  var PRESS_START = 3;    // the overhead press is the heavy one, so it starts at three
-  var HOLD_START = 20;    // seconds, climbing two a step
-
-  function wkReps(s){ return GYM_START + (s - 1); }
-  function pressReps(s){ return PRESS_START + (s - 1); }
-  function holdSecs(s){ return HOLD_START + (s - 1) * 2; }
-
-  function gymLabel(tag, step, dayIn){
-    var head = "Block "+step+" of "+GYM_STEPS+", day "+dayIn+" of 3. ";
-    if (tag === "Gym 3") {
-      return head + (step === 1
-        ? "2 x "+holdSecs(1)+" seconds on both holds."
-        : "Two more seconds than last block: 2 x "+holdSecs(step)+" seconds on both holds.");
-    }
-    if (tag === "Gym 1") {
-      return head + (step === 1
-        ? "Press 2 x "+pressReps(1)+". Rows and curls 2 x "+wkReps(1)+"."
-        : "One more rep than last block: press 2 x "+pressReps(step)+", rows and curls 2 x "+wkReps(step)+".");
-    }
-    return head + (step === 1
-      ? "2 x "+wkReps(1)+" on every set."
-      : "One more rep than last block: 2 x "+wkReps(step)+" on every set.");
-  }
 
 
   // g is that gym day's own position in its own queue of 81
+  function gymLabel(tag, step, dayIn){
+    var head = "Block " + step + " of " + GYM_STEPS + ", day " + dayIn + " of 2. ";
+    var reps = (tag === "Gym 1")
+      ? "press 2 x " + pressReps(step) + ", rows and curls 2 x " + wkReps(step)
+      : "2 x " + wkReps(step) + " on every set";
+    if (step === 1) return head + "Start light and learn the movement: " + reps + ".";
+    return head + "One more rep than last block: " + reps + ".";
+  }
+
   function gymSession(g){
-    var step = Math.floor((g - 1) / 3) + 1;
-    var dayIn = (g - 1) % 3 + 1;
-    var fixed = GYM[(g - 1) % 3];
+    var step = Math.floor((g - 1) / 2) + 1;   // the ladder steps every two gym days
+    var dayIn = (g - 1) % 2 + 1;
+    var fixed = GYM[(g - 1) % GYM.length];     // two dumbbell days, alternating
     var base = fixed.holds ? "1 warm-up \u00b7 2 x "+holdSecs(step)+" sec" : "1 warm-up \u00b7 2 x "+wkReps(step);
     var rows = fixed.items.map(function(it){
       var reps = (it.special === "press") ? "2 warm-up \u00b7 2 x "+pressReps(step) : base;
@@ -540,12 +488,12 @@ li{display:block}
 
 
   // ---- numbered days ----
-  // one plain counter, gym and boxing alternating: day 1 gym, day 2 boxing, and on to 162.
+  // one plain counter: three boxing days, then two gym days, and on to the last day.
   // No dates, no weekdays, no weeks: the day number is the whole schedule.
   var DAYS = [];
   (function buildPlan(){
     for (var n = 1; n <= DAY_COUNT; n++){
-      var ses = isGymDay(n) ? gymSession((n + 1) / 2) : kbSession(n / 2);
+      var ses = isGymDay(n) ? gymSession(trackDay(n)) : kbSession(trackDay(n));
       DAYS.push({ n: n, kind: ses.kind, tag: ses.tag, title: ses.title, block: ses.block,
                   review: !!ses.review,
                   label: (ses.review ? "Rev" : (ses.kind === "gym" ? "Gym" : "Box")), rows: ses.items });
