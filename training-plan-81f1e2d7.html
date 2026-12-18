@@ -153,6 +153,8 @@ li{display:block}
 .rowvideo .exc{margin:8px 0 0;max-width:540px;font-size:11.5px;line-height:1.45;color:#e6b25a;
   border-left:2px solid #b45309;padding-left:8px}
 .rowvideo{margin:10px 0 2px;position:relative}
+.rowvideo .cap{font-size:10.5px;font-weight:650;letter-spacing:.02em;color:#c2b8ae;margin:0 0 6px;
+  max-width:540px;text-transform:none}
 .rowvideo video,.rowvideo iframe{display:block;width:100%;max-width:540px;aspect-ratio:16/9;border:0;
   border-radius:10px;background:#000}
 .rowvideo .ytfall{position:absolute;top:8px;right:8px;z-index:2;font-size:10px;font-weight:650;
@@ -333,34 +335,35 @@ li{display:block}
       cue: "Six rounds, someone in front of you the whole time. Block, answer, step off, and no long rests until the last round." }
   ];
 
-  // verified technique videos: all 25 techniques, each trimmed to the stretch that teaches it.
-  // x:1 marks the three exception sources (not accredited, included on the user's say-so)
+  // merged video map: playlist 1, then playlist 2, then coach channels.
+  // each entry carries its own start and end; the player is stopped at the end in code
+  // x:1 marks the three exception sources
   var VID = {
-    "Footwork": {id:"8qbZ3H1LceQ", s:250, e:705, ch:"Gabriel Varga", t:"Combining Footwork & Punches | Follow Along Training Session", d:"31:49"},
-    "Footwork under pressure": {id:"2m64qiJVtRs", s:0, e:0, ch:"Tony Jeffries", t:"How to Fight Pressure Fighters in Boxing (AND WIN!!)", d:"5:16"},
-    "Jab": {id:"wnzBnwBPcU4", s:0, e:0, ch:"Tony Jeffries", t:"How I Perfected the Jab to Win an Olympic Medal in Boxing!", d:"4:29"},
-    "Cross (and the one-two)": {id:"sK-6Ujp3KYY", s:0, e:0, ch:"Tony Jeffries", t:"How to Throw the Perfect Cross (Right Hand / 2) in Boxing", d:"9:01"},
-    "Hook": {id:"i3G3HsI1GGU", s:0, e:0, ch:"Tony Jeffries", t:"How to Throw a Lead Hook | 4 Variations of Lead Hook", d:"8:42"},
-    "Uppercut": {id:"eBxn21FtqPg", s:0, e:0, ch:"Tony Jeffries", t:"The Correct Way to Throw Uppercut", d:"2:57"},
-    "Slip": {id:"1sy82Z3v5uE", s:0, e:0, ch:"Gabriel Varga", t:"3 HEAD MOVEMENT PATTERNS To Master Slipping Punches", d:"10:35"},
-    "Duck and roll under": {id:"ReD58z0jFJM", s:244, e:0, ch:"Tony Jeffries", t:"How to Defend Any Punch in Boxing (2026 Update)", d:"10:01"},
-    "Block, parry, catch": {id:"ReD58z0jFJM", s:59, e:244, ch:"Tony Jeffries", t:"How to Defend Any Punch in Boxing (2026 Update)", d:"10:01"},
-    "Step-off and angles": {id:"Fae8OZ3SugI", s:0, e:0, ch:"Gabriel Varga", t:"How & When To Pivot | Out Maneuver Your Opponent", d:"8:53"},
-    "Front kick": {id:"29kipLhNL_A", s:0, e:0, ch:"Gabriel Varga", t:"5 GREAT Ways To Use Front Kicks", d:"5:52"},
-    "Roundhouse": {id:"7dm4TgMj_Gg", s:0, e:0, ch:"Gabriel Varga", t:"How To Roundhouse Kick | For Beginners", d:"10:09"},
-    "Axe kick": {id:"7miziHP2RFw", s:0, e:0, ch:"Gabriel Varga", t:"AXE KICK", d:"9:43"},
-    "Backfist and hooked kick": {id:"RF4AtimEm4M", s:0, e:0, ch:"Gabriel Varga", t:"Everything You Need To Know About Spinning Backfists", d:"12:21"},
-    "Kick defence": {id:"4nWEnuPdgEg", s:0, e:0, ch:"Gabriel Varga", t:"STOP Checking Roundhouse Kicks WRONG", d:"4:46"},
-    "Double jab to the head": {id:"ZNPWRNhvhBs", s:0, e:0, ch:"Gabriel Varga", t:"Why Throwing A Double Jab Can Be SOOO Dangerous", d:"5:51"},
-    "The one-two: jab then straight power punch": {id:"vyTaKpylOcU", s:200, e:470, ch:"Tony Jeffries", t:"How to Throw a 1 - 2 / Jab - Cross in Boxing", d:"10:16"},
-    "Block or parry the jab, counter with the straight lead to the head": {id:"5RBSntR6_os", s:509, e:659, ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
-    "Lead hook to the head, rear straight to the head": {id:"5RBSntR6_os", s:2795, e:2945, ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
-    "Lead straight, rear straight, lead hook to the head": {id:"5RBSntR6_os", s:1127, e:1277, ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
-    "Layback then rear straight to the head": {id:"QWQDuxTRpeY", s:0, e:0, ch:"Tony Jeffries", t:"How to Lean Back in Boxing (secret method)", d:"8:56"},
-    "Jab, cross, axe kick": {id:"AEecRznosBY", s:0, e:0, ch:"DieKickboxtrainer (CKTEAM, Cologne/Bonn/Siegburg)", t:"Kickbox Training #49 - Ax Kick Combo / Kickboxen / Boxen lernen / Köln / Fitness", d:"3:51"},
-    "Front leg front kick, axe kick with the rear leg": {id:"_uyoyeZxCM0", s:0, e:0, ch:"X Martial Arts Schools", t:"Technique Tuesday - Rear front kick, Rear axe kick combo", d:"3:47", x:1, n:"Both kicks come off the same rear leg, as a drill for height and speed. The plan's combo is a front-leg front kick followed by a rear-leg axe kick, so the legs differ, but the order and the two strikes are the same."},
-    "Front leg roundhouse, back hand strike, cross": {id:"PtSzNSROiNE", s:0, e:0, ch:"Kickboxing (free lesson series); instructor Mike Mallon, Clearwater Kung Fu Center", t:"Kickboxing : 4-Move Combos - Roundhouse, Back-Fist, Hook, Reverse Punch", d:"1:31", x:1, n:"Adds one hook punch between the back fist and the finishing cross, and the kick is a jump-switch round kick rather than a plain front-leg roundhouse. The roundhouse, the back fist and the cross are all there in that order."},
-    "Front leg roundhouse, hooked kick, cross": {id:"i2SmHjlkpIQ", s:0, e:0, ch:"Luke Thom Kickboxing", t:"Cross, Round Kick, Hook Kick | No. 152", d:"1:08", x:1, n:"Same three strikes, different order: the cross comes first and the hook kick finishes. The plan's combo is roundhouse, hooked kick, then cross."}
+    "Footwork": {id:"1-EVNlNZiks", s:0, e:153, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do Footwork | Kickboxing Lessons", d:"2:33"},
+    "Footwork under pressure": {id:"2m64qiJVtRs", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"How to Fight Pressure Fighters in Boxing (AND WIN!!)", d:"5:16"},
+    "Jab": {id:"7PGEGcTHHmg", s:0, e:99, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Jab | Kickboxing Lessons", d:"1:39"},
+    "Cross (and the one-two)": {id:"hWI6ojJzBww", s:14, e:45, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Jab Cross | Kickboxing Lessons", d:"1:30"},
+    "Hook": {id:"ToHtpegEhKI", s:0, e:125, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Hook | Kickboxing Lessons", d:"2:05"},
+    "Uppercut": {id:"6F_6OExW5-I", s:0, e:102, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do an Uppercut | Kickboxing Lessons", d:"1:42"},
+    "Slip": {id:"KeSDPCbfvok", s:0, e:165, tl:"Playlist 2 (Hastings Kombat Academy)", ch:"Hastings Kombat Academy", t:"Kickboxing Tutorial | Red Belt Slip Technique", d:"2:45"},
+    "Duck and roll under": {id:"ReD58z0jFJM", s:244, e:326, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"How to Defend Any Punch in Boxing (2026 Update)", d:"10:01"},
+    "Block, parry, catch": {id:"m1OgUtZj-vs", s:0, e:189, tl:"Playlist 2 (Hastings Kombat Academy)", ch:"Hastings Kombat Academy", t:"Kickboxing Tutorial | Red Belt Defence Parring", d:"3:09"},
+    "Step-off and angles": {id:"Fae8OZ3SugI", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Gabriel Varga", t:"How & When To Pivot | Out Maneuver Your Opponent", d:"8:53"},
+    "Front kick": {id:"LXTguEsVWvs", s:0, e:163, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Front Kick | Kickboxing Lessons", d:"2:43"},
+    "Roundhouse": {id:"R0WcFxtKFj8", s:0, e:336, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Roundhouse Kick | Kickboxing Lessons", d:"5:36"},
+    "Axe kick": {id:"7miziHP2RFw", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Gabriel Varga", t:"AXE KICK", d:"9:43"},
+    "Backfist and hooked kick": {id:"EIibo7aTpys", s:0, e:171, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Spinning Back Fist | Kickboxing Lessons", d:"2:51"},
+    "Kick defence": {id:"4nWEnuPdgEg", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Gabriel Varga", t:"STOP Checking Roundhouse Kicks WRONG", d:"4:46"},
+    "Double jab to the head": {id:"ZNPWRNhvhBs", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Gabriel Varga", t:"Why Throwing A Double Jab Can Be SOOO Dangerous", d:"5:51"},
+    "The one-two: jab then straight power punch": {id:"hWI6ojJzBww", s:6, e:87, tl:"Playlist 1 (Howcast, Alberto Ortiz)", ch:"HowcastSportsFitness", t:"How to Do a Jab Cross | Kickboxing Lessons", d:"1:30"},
+    "Block or parry the jab, counter with the straight lead to the head": {id:"5RBSntR6_os", s:509, e:559, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
+    "Lead hook to the head, rear straight to the head": {id:"5RBSntR6_os", s:2795, e:2841, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
+    "Lead straight, rear straight, lead hook to the head": {id:"5RBSntR6_os", s:1127, e:1160, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
+    "Layback then rear straight to the head": {id:"QWQDuxTRpeY", s:0, e:240, tl:"Coach channel (carried from the previous file)", ch:"Tony Jeffries", t:"How to Lean Back in Boxing (secret method)", d:"8:56"},
+    "Jab, cross, axe kick": {id:"AEecRznosBY", s:0, e:231, tl:"Coach channel (carried from the previous file)", ch:"DieKickboxtrainer (CKTEAM, Cologne/Bonn/Siegburg)", t:"Kickbox Training #49 - Ax Kick Combo / Kickboxen / Boxen lernen / Köln / Fitness", d:"3:51"},
+    "Front leg front kick, axe kick with the rear leg": {id:"_uyoyeZxCM0", s:0, e:227, tl:"Coach channel (carried from the previous file)", ch:"X Martial Arts Schools", t:"Technique Tuesday - Rear front kick, Rear axe kick combo", d:"3:47", x:1, n:"Both kicks come off the same rear leg, as a drill for height and speed. The plan's combo is a front-leg front kick followed by a rear-leg axe kick, so the legs differ, but the order and the two strikes are the same."},
+    "Front leg roundhouse, back hand strike, cross": {id:"PtSzNSROiNE", s:0, e:91, tl:"Coach channel (carried from the previous file)", ch:"Kickboxing (free lesson series); instructor Mike Mallon, Clearwater Kung Fu Center", t:"Kickboxing : 4-Move Combos - Roundhouse, Back-Fist, Hook, Reverse Punch", d:"1:31", x:1, n:"Adds one hook punch between the back fist and the finishing cross, and the kick is a jump-switch round kick rather than a plain front-leg roundhouse. The roundhouse, the back fist and the cross are all there in that order."},
+    "Front leg roundhouse, hooked kick, cross": {id:"i2SmHjlkpIQ", s:0, e:68, tl:"Coach channel (carried from the previous file)", ch:"Luke Thom Kickboxing", t:"Cross, Round Kick, Hook Kick | No. 152", d:"1:08", x:1, n:"Same three strikes, different order: the cross comes first and the hook kick finishes. The plan's combo is roundhouse, hooked kick, then cross."}
   };
 
   var MOVE_LIST = BOX.filter(function(b){ return b.t === "move"; });
@@ -726,9 +729,48 @@ li{display:block}
   // ---- clips: one player per row, trimmed to the stretch that teaches the movement ----
   function embedUrl(v, auto){
     return "https://www.youtube-nocookie.com/embed/" + v.id +
-      "?rel=0&modestbranding=1&playsinline=1" +
+      "?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" +
       (v.s ? "&start=" + v.s : "") + (v.e ? "&end=" + v.e : "") + (auto ? "&autoplay=1" : "");
   }
+
+  // YouTube ignores the end parameter in a plain iframe, so the cap is enforced here:
+  // the player is polled over postMessage and stopped the moment it reaches the end.
+  var ytPoll = { timer: 0, frame: null, end: 0 };
+
+  function ytCmd(frame, func){
+    try { frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*"); } catch(e){}
+    window.__lastYtCmd = func;
+  }
+
+  function stopYtPoll(){
+    if (ytPoll.timer){ clearInterval(ytPoll.timer); }
+    ytPoll.timer = 0; ytPoll.frame = null; ytPoll.end = 0;
+  }
+
+  function startYtPoll(frame, end){
+    stopYtPoll();
+    if (!end) return;
+    ytPoll.frame = frame; ytPoll.end = end;
+    ytPoll.timer = setInterval(function(){
+      if (!ytPoll.frame){ stopYtPoll(); return; }
+      ytCmd(ytPoll.frame, "getCurrentTime");
+    }, 700);
+  }
+
+  window.addEventListener("message", function(ev){
+    if (!ytPoll.frame || !ytPoll.end) return;
+    var data;
+    try { data = (typeof ev.data === "string") ? JSON.parse(ev.data) : ev.data; } catch(e){ return; }
+    if (!data || data.event !== "infoDelivery" || !data.info) return;
+    var t = data.info.currentTime;
+    if (typeof t !== "number") return;
+    if (t >= ytPoll.end - 0.4){
+      var f = ytPoll.frame;
+      ytCmd(f, "pauseVideo");
+      ytCmd(f, "stopVideo");
+      stopYtPoll();
+    }
+  });
 
   function rowBase(v){ return "videos/" + v.id + "_" + v.s; }
 
@@ -738,6 +780,7 @@ li{display:block}
     var wasOpen = box && !box.hidden;
     [].forEach.call(el.list.querySelectorAll(".rowvideo"), function(b){ b.hidden = true; b.innerHTML = ""; });
     [].forEach.call(el.list.querySelectorAll(".thumb"), function(t){ t.setAttribute("aria-expanded", "false"); });
+    stopYtPoll();
     if (wasOpen) return;
     if (!box){ box = document.createElement("div"); box.className = "rowvideo"; li.appendChild(box); }
     box.hidden = false;
@@ -758,7 +801,9 @@ li{display:block}
       f.setAttribute("allow", "accelerometer; encrypted-media; picture-in-picture");
       f.setAttribute("allowfullscreen", "");
       f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      box.appendChild(capEl(v));
       box.appendChild(f);
+      startYtPoll(f, v.e);
       var a = document.createElement("a");
       a.className = "ytfall"; a.href = embedUrl(v, false); a.target = "_blank"; a.rel = "noopener";
       a.textContent = "YouTube \u2197";
@@ -766,8 +811,18 @@ li{display:block}
       box.appendChild(a);
       addExcNote(box, v);
     });
+    box.appendChild(capEl(v));
     box.appendChild(vid);
     addExcNote(box, v);
+  }
+
+  // the tier he sorts the sources by, shown with the player
+  function capEl(v){
+    var d = document.createElement("div");
+    d.className = "cap";
+    d.textContent = v.tl || v.ch;
+    d.title = v.ch + (v.t ? " \u00b7 " + v.t : "");
+    return d;
   }
 
   // the three combos with no accredited clip are labelled as exceptions, with what differs
