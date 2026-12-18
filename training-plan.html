@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Training plan</title>
+<style>
+/* ---- light theme: warm paper, orange lattice ---- */
+:root{
+  color-scheme:light;
+  --bg:#fdf8f2; --surface:#ffffff; --surface-2:#f0e7db;
+  --ink:#1a1815; --ink2:#57504a; --ink3:#6f665c; --line:#eae0d4; --line-2:#d9cdbd;
+  --red:#c2410c; --red-fill:#f4663c; --red-ink:#a03a10;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  /* a fine orange lattice, quiet enough to sit under text without touching contrast */
+  background-image:
+    repeating-linear-gradient(45deg, rgba(226,74,31,.06) 0, rgba(226,74,31,.06) 1px, rgba(226,74,31,0) 1px, rgba(226,74,31,0) 22px),
+    repeating-linear-gradient(-45deg, rgba(226,74,31,.06) 0, rgba(226,74,31,.06) 1px, rgba(226,74,31,0) 1px, rgba(226,74,31,0) 22px);
+  background-attachment:fixed;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 18px 64px}
+/* the reading column: title, notes and the session panel. The square media window will sit to its right. */
+.col{max-width:600px;margin:0 auto}
+
+/* ---- day strip: a plain counter, six numbered days per row ---- */
+.strip{position:relative;margin:0 -12px 16px}
+.days{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px 3px;
+  padding:8px;overflow:visible;
+}
+/* soft edges so the strip reads as scrollable, never as clipped */
+.fade{position:absolute;left:0;right:0;height:24px;pointer-events:none;opacity:0;transition:opacity .18s}
+.fade-top{top:0;background:linear-gradient(to bottom,var(--bg),rgba(253,248,242,0))}
+.fade-bot{bottom:0;background:linear-gradient(to top,var(--bg),rgba(253,248,242,0))}
+.fade[data-on="1"]{opacity:1}
+.days button{
+  font:inherit;font-size:10px;line-height:1.05;padding:2px 0 2px;
+  border:1px solid var(--line);background:var(--surface);border-radius:6px;
+  color:var(--ink3);cursor:pointer;text-align:center;
+  transition:background .15s,border-color .15s,box-shadow .15s,opacity .15s;
+}
+.days button b{display:block;height:8px;line-height:8px;font-size:7.5px;font-weight:600;letter-spacing:.01em;margin-bottom:1px;color:var(--ink3)}
+.days button b svg{display:block;margin:0 auto;transform:scale(.8)}
+.days button span{display:block;font-size:9.5px;font-weight:650;color:var(--ink)}
+.days button[aria-pressed="true"]{background:#fdeee5;border-color:#e7ab90;color:var(--ink3)}
+.days button[aria-pressed="true"] span{color:var(--ink)}
+/* the day he is on: a soft red halo, never a solid red block */
+.days button[data-current="1"]{
+  border-color:rgba(226,74,31,.55);
+  box-shadow:
+    0 0 0 1px rgba(226,74,31,.26),
+    0 0 11px 1px rgba(244,102,60,.45),
+    inset 0 0 12px rgba(244,102,60,.09);
+  color:var(--red);
+}
+.days button[data-current="1"] span{color:var(--ink)}
+/* finished */
+.days button[data-done="1"] b{color:var(--red)}
+.days button[data-done="1"] span{color:var(--ink2)}
+/* locked: dimmed, with a padlock */
+.days button[data-locked="1"]{background:#faf4ec;border-color:#eee4d6;cursor:default}
+.days button[data-locked="1"] b{color:#8a7f6c}
+.days button[data-locked="1"] span{color:#756c60}
+.days button[data-locked="1"][aria-pressed="true"]{background:#f4ece0;border-color:#ded1c0}
+/* review days: a calm teal, so they read as a different kind of day from the orange training days */
+.days button[data-review="1"]{background:#ddedea;border-color:#a9cfc7}
+.days button[data-review="1"] span{color:#0f5f57}
+.days button[data-review="1"] b{color:#5f8d86}
+.days button[data-review="1"][aria-pressed="true"]{background:#d3e8e3;border-color:#8fbdb4}
+.days button[data-review="1"][data-done="1"] b{color:#0e7c72}
+.days button[data-review="1"][data-done="1"] span{color:#4a7f78}
+.days button[data-review="1"][data-current="1"]{
+  border-color:rgba(15,95,87,.55);
+  box-shadow:0 0 0 1px rgba(15,95,87,.26),0 0 11px 1px rgba(14,124,114,.42),inset 0 0 12px rgba(14,124,114,.09);
+}
+.days button[data-review="1"][data-current="1"] span{color:#0f5f57}
+.days button[data-review="1"][data-locked="1"]{background:#e9f4f2;border-color:#c6dcd6}
+.days button[data-review="1"][data-locked="1"] span{color:#3a6a63}
+.days button[data-review="1"][data-locked="1"] b{color:#7aa39c}
+
+/* ---- day head ---- */
+h1{font-size:23px;line-height:1.2;letter-spacing:-.02em;margin:0 0 5px;font-weight:700;color:var(--ink)}
+h1.review{color:#0f5f57}
+.sub{margin:0 0 20px;font-size:13.5px;color:var(--ink3)}
+.phase-note{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:#0f5f57;
+  border-left:2px solid #0e7c72;padding:2px 0 2px 10px}
+
+/* ---- rows ---- */
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+li:last-child{border-bottom:1px solid var(--line)}
+.txt{flex:1;min-width:0}
+.name{font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.reps{font-size:13px;font-weight:650;color:var(--red);margin-top:1px}
+.cue{font-size:13px;color:var(--ink2);margin-top:4px}
+li.done .name,li.done .reps{color:var(--ink3);text-decoration:line-through}
+
+.tick{
+  flex:none;width:28px;height:28px;margin-top:2px;border-radius:50%;
+  border:1.5px solid #cec3b4;background:transparent;cursor:pointer;padding:0;
+  display:grid;place-items:center;
+}
+.tick span{width:11px;height:6px;border-left:1.7px solid transparent;border-bottom:1.7px solid transparent;
+  transform:rotate(-45deg) translate(1px,-1px)}
+.tick[aria-pressed="true"]{background:var(--red-fill);border-color:var(--red-fill)}
+.tick[aria-pressed="true"] span{border-color:#fff}
+
+.week{margin:18px 0 0;font-size:12.5px;color:var(--ink3)}
+.src{font-size:11.5px;line-height:1.4;color:var(--ink3);margin-top:5px}
+.save-note{margin:0 0 18px;font-size:12.5px;line-height:1.45;color:var(--ink2);
+  border-left:2px solid var(--red);padding:2px 0 2px 10px}
+.lock-note{margin:0 0 16px;font-size:12.5px;line-height:1.45;color:var(--ink2);
+  border-left:2px solid var(--red);padding:2px 0 2px 10px}
+.tick[disabled]{opacity:.45;cursor:default}
+.tick[disabled][aria-pressed="true"]{opacity:.6}
+
+/* ---- progress bars: both sides, top left, above the strip ---- */
+.bars{margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bar .top{display:flex;align-items:baseline;gap:8px;margin-bottom:1px}
+.bar .lbl{font-size:12.5px;font-weight:650;color:var(--red);letter-spacing:-.01em;flex:none}
+.bar .pct{font-size:13px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums;margin:0 0 5px}
+.track{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:99px;background:var(--red-fill);transition:width .3s ease}
+
+/* ---- dark panels on the light page ----
+   the panel re-declares the palette, so every rule inside it re-tunes itself for a dark ground */
+.panel{
+  --bg:#1b1613; --surface:#26201c; --surface-2:#332b25;
+  --ink:#f7f2ec; --ink2:#c2b8ae; --ink3:#9a9088; --line:#332b26; --line-2:#3f362f;
+  --red:#ff7a52; --red-fill:#f4663c; --red-ink:#ff9a78;
+  background:var(--bg);border-radius:16px;
+  box-shadow:0 10px 26px rgba(70,45,20,.10);
+}
+.panel-top{padding:12px;margin:0 0 18px}
+/* a clip beside its own row: a small square that opens in place */
+li{display:block}
+.main{display:flex;align-items:flex-start;gap:14px}
+.thumb{flex:none;width:40px;height:40px;border-radius:8px;border:1px solid #3a322b;background:#221d19;
+  position:relative;overflow:hidden;cursor:pointer;padding:0;margin-top:2px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .tri{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.thumb .tri:after{content:"";width:0;height:0;border-left:9px solid #fff;border-top:5.5px solid transparent;
+  border-bottom:5.5px solid transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.thumb[aria-expanded="true"]{border-color:#6d5341}
+.thumb .exc{position:absolute;left:0;top:0;z-index:2;background:#b45309;color:#fff;font-size:6px;
+  font-weight:700;letter-spacing:.03em;padding:1px 3px;border-radius:0 0 4px 0}
+.rowvideo .exc{margin:8px 0 0;max-width:540px;font-size:11.5px;line-height:1.45;color:#e6b25a;
+  border-left:2px solid #b45309;padding-left:8px}
+.rowvideo{margin:10px 0 2px;position:relative}
+.rowvideo video,.rowvideo iframe{display:block;width:100%;max-width:540px;aspect-ratio:16/9;border:0;
+  border-radius:10px;background:#000}
+.rowvideo .ytfall{position:absolute;top:8px;right:8px;z-index:2;font-size:10px;font-weight:650;
+  color:#c2b8ae;background:rgba(16,13,11,.8);border:1px solid #3a322b;text-decoration:none;
+  padding:5px 8px;border-radius:99px}
+.panel-top .bars{margin:0 0 12px}
+.panel-top .strip{margin:0 -12px}
+.panel-body{padding:2px 16px 10px}
+.panel-body li:first-child{border-top:0;padding-top:10px}
+.panel .fade-top{background:linear-gradient(to bottom,var(--bg),rgba(27,22,19,0))}
+.panel .fade-bot{background:linear-gradient(to top,var(--bg),rgba(27,22,19,0))}
+
+/* pills, dark ground */
+.panel .days button{border-color:var(--line);background:var(--surface)}
+.panel .days button[aria-pressed="true"]{background:#3a2c22;border-color:#6d5341;color:var(--ink3)}
+.panel .days button[aria-pressed="true"] span{color:var(--ink)}
+.panel .days button[data-current="1"]{
+  border-color:rgba(255,122,82,.55);
+  box-shadow:0 0 0 1px rgba(255,122,82,.24),0 0 11px 1px rgba(244,102,60,.40),inset 0 0 12px rgba(244,102,60,.10);
+}
+.panel .days button[data-current="1"] span{color:var(--ink)}
+.panel .days button[data-done="1"] b{color:var(--red)}
+.panel .days button[data-done="1"] span{color:var(--ink2)}
+.panel .days button[data-locked="1"]{background:#221d19;border-color:#2f2823}
+.panel .days button[data-locked="1"] b{color:#75695f}
+.panel .days button[data-locked="1"] span{color:#948a80}
+.panel .days button[data-locked="1"][aria-pressed="true"]{background:#2b241e;border-color:#463b32}
+
+/* review days keep their own colour inside the dark grid: a lit teal */
+.panel .days button[data-review="1"]{background:#17302c;border-color:#2b4a45}
+.panel .days button[data-review="1"] span{color:#7fd8cb}
+.panel .days button[data-review="1"] b{color:#5f9d94}
+.panel .days button[data-review="1"][aria-pressed="true"]{background:#1d3d38;border-color:#3d6b64}
+.panel .days button[data-review="1"][data-done="1"] b{color:#54b3a6}
+.panel .days button[data-review="1"][data-done="1"] span{color:#8fb8b2}
+.panel .days button[data-review="1"][data-current="1"]{
+  border-color:rgba(84,179,166,.60);
+  box-shadow:0 0 0 1px rgba(84,179,166,.26),0 0 11px 1px rgba(84,179,166,.35),inset 0 0 12px rgba(84,179,166,.10);
+}
+.panel .days button[data-review="1"][data-current="1"] span{color:#7fd8cb}
+.panel .days button[data-review="1"][data-locked="1"]{background:#142a27;border-color:#27423e}
+.panel .days button[data-review="1"][data-locked="1"] span{color:#6fa39b}
+.panel .days button[data-review="1"][data-locked="1"] b{color:#4d7a73}
+.panel .days button[data-review="1"][data-locked="1"][aria-pressed="true"]{background:#18332f;border-color:#35564f}
+
+/* rows, dark ground */
+.panel .tick{border-color:#4a413a}
+.panel .tick[aria-pressed="true"]{background:var(--red-fill);border-color:var(--red-fill)}
+.panel .tick[aria-pressed="true"] span{border-color:#fff}
+.panel li{border-color:var(--line)}
+.panel .name{color:var(--ink)}
+.panel .cue{color:var(--ink2)}
+.panel .reps{color:var(--red)}
+.panel .src,.panel .week{color:var(--ink3)}
+.panel li.done .name,.panel li.done .reps{color:#7d746c}
+
+@media (max-width:430px){
+  .panel-top{padding:12px 10px 6px;margin:0 0 14px}
+  .panel-top .strip{margin:0 -10px}
+  .panel-body{padding:2px 14px 8px}
+  .wrap{padding:20px 14px 56px}
+  h1{font-size:21px}
+  .bars{grid-template-columns:1fr;gap:10px;margin:0 0 12px}
+  .strip{margin:0 -10px 14px}
+  .days{grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:3px 3px;padding:7px}
+  .days button{padding:2px 0 1px;border-radius:5px}
+  .days button b{height:7px;line-height:7px;font-size:6.5px;margin-bottom:0}
+  .days button span{font-size:8.5px}
+  .panel-body{padding:2px 12px 8px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="panel panel-top">
+  <section class="bars" aria-label="Progress">
+    <div class="bar">
+      <div class="top"><span class="lbl">Gym</span></div>
+      <div class="pct" id="pctGym">0%</div>
+      <div class="track"><i id="fillGym"></i></div>
+    </div>
+    <div class="bar">
+      <div class="top"><span class="lbl">Boxing</span></div>
+      <div class="pct" id="pctKb">0%</div>
+      <div class="track"><i id="fillKb"></i></div>
+    </div>
+  </section>
+  <div class="strip">
+    <nav class="days" id="days" aria-label="Training days"></nav>
+    <div class="fade fade-top" id="fadeTop" aria-hidden="true"></div>
+    <div class="fade fade-bot" id="fadeBot" aria-hidden="true"></div>
+  </div>
+  </section>
+  <div class="col">
+  <p class="lock-note" id="lockNote" role="status" aria-live="polite" hidden></p>
+  <p class="phase-note" id="phaseNote" hidden></p>
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <p class="save-note" id="saveNote" hidden>This preview can’t save your ticks. Open the file in your browser and they stay between visits.</p>
+  </div>
+  <section class="panel panel-body">
+    <ul id="list"></ul>
+    <p class="week" id="week"></p>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+
+  // no weeks and no weekdays: the plan is a plain day counter. Gym one day, boxing the next,
+  // gym first, so every boxing block of three days is spread across six numbered days.
+  var DAYS_PER_ITEM = 3;                 // three days on each boxing block
+  var REVIEW_CAP = 5;                    // five movements at most, newest first
+
+  var WARMUP = { n: "Warm-up", reps: "50 reps",
+    cue: "20 steps forward, 20 steps back, 10 pivots. Stay in your stance the whole way." };
+  var CONDITIONING = { n: "Conditioning", reps: "3 x 20",
+    cue: "Three rounds: 20 push-ups, 20 squats, 20 sit-ups. Rest as long as you need between rounds." };
+
+  // the boxing blocks, three days each, in order: the movements, then the ten combos,
+  // then shadowboxing. Combination rows name the manual they come from.
+  var BOX = [
+    { t: "move", n: "Footwork",
+      cue: "Step forward, step back, pivot both feet. Never cross your feet, guard stays up." },
+    { t: "move", n: "Footwork under pressure",
+      cue: "The same steps against someone moving: enter on the angle, pivot out, never straight back. Guard up the whole way." },
+    { t: "move", n: "Jab",
+      cue: "Lead hand straight out and back on the same line, fist turned at the end." },
+    { t: "move", n: "Cross (and the one-two)",
+      cue: "Rear hip and heel turn with the punch, chin behind the shoulder. Jab first, cross behind it." },
+    { t: "move", n: "Hook",
+      cue: "Elbow at shoulder height, turn the lead foot, hips carry the arm." },
+    { t: "move", n: "Uppercut",
+      cue: "Drop the shoulder, drive up from the legs, keep it short." },
+    { t: "move", n: "Slip",
+      cue: "Small turn of the shoulder and hips, head off the centre line, eyes on him. No bending at the waist." },
+    { t: "move", n: "Duck and roll under",
+      cue: "Bend the knees, not the back. Drop under the punch and come up on the other side." },
+    { t: "move", n: "Block, parry, catch",
+      cue: "Block with the forearm, parry with the palm, catch the kick on the forearm. Stay in your stance." },
+    { t: "move", n: "Step-off and angles",
+      cue: "After every block, step off at 45 degrees. Never stay in front of him." },
+    { t: "move", n: "Front kick",
+      cue: "Knee up first, then extend. Toes up, push the hip through, pull the leg back." },
+    { t: "move", n: "Roundhouse",
+      cue: "Turn the standing foot, knee across, hip over the top." },
+    { t: "move", n: "Axe kick",
+      cue: "Leg up straight and high, then the heel comes down on him from the top. Push the hip forward so it lands in front of you." },
+    { t: "move", n: "Backfist and hooked kick",
+      cue: "Backfist across on the turn, then the hooked kick follows the same turn: knee leading, heel whipping through." },
+    { t: "move", n: "Kick defence",
+      cue: "Block with your shin or forearm, then step off at an angle. Never stay in front of it." },
+    { t: "combo", n: "Double jab to the head",
+      src: "Boxing Canada, Instruction Beginners 5.12" },
+    { t: "combo", n: "The one-two: jab then straight power punch",
+      src: "Boxing Canada, Instruction Beginners 5.13" },
+    { t: "combo", n: "Block or parry the jab, counter with the straight lead to the head",
+      src: "England Boxing Level 1, counter punching" },
+    { t: "combo", n: "Lead hook to the head, rear straight to the head",
+      src: "AIBA Coaches Manual 2.5.5" },
+    { t: "combo", n: "Lead straight, rear straight, lead hook to the head",
+      src: "AIBA Coaches Manual 2.5.5" },
+    { t: "combo", n: "Layback then rear straight to the head",
+      src: "England Boxing Level 1" },
+    { t: "combo", n: "Jab, cross, axe kick",
+      src: "WAKO Programme for Kickboxing, combinations" },
+    { t: "combo", n: "Front leg front kick, axe kick with the rear leg",
+      src: "WAKO Programme for Kickboxing" },
+    { t: "combo", n: "Front leg roundhouse, back hand strike, cross",
+      src: "WAKO Programme for Kickboxing" },
+    { t: "combo", n: "Front leg roundhouse, hooked kick, cross",
+      src: "WAKO Programme for Kickboxing" },
+    { t: "shadow", n: "Shadowboxing", reps: "5 x 60 = 300 punches",
+      cue: "Five rounds, everything you know, one pace. Punch, move your feet, guard up between combinations." },
+    { t: "shadow", n: "Fight shadowboxing", reps: "6 x 80 = 480 punches",
+      cue: "Six rounds, someone in front of you the whole time. Block, answer, step off, and no long rests until the last round." }
+  ];
+
+  // verified technique videos: all 25 techniques, each trimmed to the stretch that teaches it.
+  // x:1 marks the three exception sources (not accredited, included on the user's say-so)
+  var VID = {
+    "Footwork": {id:"8qbZ3H1LceQ", s:250, e:705, ch:"Gabriel Varga", t:"Combining Footwork & Punches | Follow Along Training Session", d:"31:49"},
+    "Footwork under pressure": {id:"2m64qiJVtRs", s:0, e:0, ch:"Tony Jeffries", t:"How to Fight Pressure Fighters in Boxing (AND WIN!!)", d:"5:16"},
+    "Jab": {id:"wnzBnwBPcU4", s:0, e:0, ch:"Tony Jeffries", t:"How I Perfected the Jab to Win an Olympic Medal in Boxing!", d:"4:29"},
+    "Cross (and the one-two)": {id:"sK-6Ujp3KYY", s:0, e:0, ch:"Tony Jeffries", t:"How to Throw the Perfect Cross (Right Hand / 2) in Boxing", d:"9:01"},
+    "Hook": {id:"i3G3HsI1GGU", s:0, e:0, ch:"Tony Jeffries", t:"How to Throw a Lead Hook | 4 Variations of Lead Hook", d:"8:42"},
+    "Uppercut": {id:"eBxn21FtqPg", s:0, e:0, ch:"Tony Jeffries", t:"The Correct Way to Throw Uppercut", d:"2:57"},
+    "Slip": {id:"1sy82Z3v5uE", s:0, e:0, ch:"Gabriel Varga", t:"3 HEAD MOVEMENT PATTERNS To Master Slipping Punches", d:"10:35"},
+    "Duck and roll under": {id:"ReD58z0jFJM", s:244, e:0, ch:"Tony Jeffries", t:"How to Defend Any Punch in Boxing (2026 Update)", d:"10:01"},
+    "Block, parry, catch": {id:"ReD58z0jFJM", s:59, e:244, ch:"Tony Jeffries", t:"How to Defend Any Punch in Boxing (2026 Update)", d:"10:01"},
+    "Step-off and angles": {id:"Fae8OZ3SugI", s:0, e:0, ch:"Gabriel Varga", t:"How & When To Pivot | Out Maneuver Your Opponent", d:"8:53"},
+    "Front kick": {id:"29kipLhNL_A", s:0, e:0, ch:"Gabriel Varga", t:"5 GREAT Ways To Use Front Kicks", d:"5:52"},
+    "Roundhouse": {id:"7dm4TgMj_Gg", s:0, e:0, ch:"Gabriel Varga", t:"How To Roundhouse Kick | For Beginners", d:"10:09"},
+    "Axe kick": {id:"7miziHP2RFw", s:0, e:0, ch:"Gabriel Varga", t:"AXE KICK", d:"9:43"},
+    "Backfist and hooked kick": {id:"RF4AtimEm4M", s:0, e:0, ch:"Gabriel Varga", t:"Everything You Need To Know About Spinning Backfists", d:"12:21"},
+    "Kick defence": {id:"4nWEnuPdgEg", s:0, e:0, ch:"Gabriel Varga", t:"STOP Checking Roundhouse Kicks WRONG", d:"4:46"},
+    "Double jab to the head": {id:"ZNPWRNhvhBs", s:0, e:0, ch:"Gabriel Varga", t:"Why Throwing A Double Jab Can Be SOOO Dangerous", d:"5:51"},
+    "The one-two: jab then straight power punch": {id:"vyTaKpylOcU", s:200, e:470, ch:"Tony Jeffries", t:"How to Throw a 1 - 2 / Jab - Cross in Boxing", d:"10:16"},
+    "Block or parry the jab, counter with the straight lead to the head": {id:"5RBSntR6_os", s:509, e:659, ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
+    "Lead hook to the head, rear straight to the head": {id:"5RBSntR6_os", s:2795, e:2945, ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
+    "Lead straight, rear straight, lead hook to the head": {id:"5RBSntR6_os", s:1127, e:1277, ch:"Tony Jeffries", t:"70 Must Know Boxing Combinations & Mittwork Tutorials", d:"1:10:54"},
+    "Layback then rear straight to the head": {id:"QWQDuxTRpeY", s:0, e:0, ch:"Tony Jeffries", t:"How to Lean Back in Boxing (secret method)", d:"8:56"},
+    "Jab, cross, axe kick": {id:"AEecRznosBY", s:0, e:0, ch:"DieKickboxtrainer (CKTEAM, Cologne/Bonn/Siegburg)", t:"Kickbox Training #49 - Ax Kick Combo / Kickboxen / Boxen lernen / Köln / Fitness", d:"3:51"},
+    "Front leg front kick, axe kick with the rear leg": {id:"_uyoyeZxCM0", s:0, e:0, ch:"X Martial Arts Schools", t:"Technique Tuesday - Rear front kick, Rear axe kick combo", d:"3:47", x:1, n:"Both kicks come off the same rear leg, as a drill for height and speed. The plan's combo is a front-leg front kick followed by a rear-leg axe kick, so the legs differ, but the order and the two strikes are the same."},
+    "Front leg roundhouse, back hand strike, cross": {id:"PtSzNSROiNE", s:0, e:0, ch:"Kickboxing (free lesson series); instructor Mike Mallon, Clearwater Kung Fu Center", t:"Kickboxing : 4-Move Combos - Roundhouse, Back-Fist, Hook, Reverse Punch", d:"1:31", x:1, n:"Adds one hook punch between the back fist and the finishing cross, and the kick is a jump-switch round kick rather than a plain front-leg roundhouse. The roundhouse, the back fist and the cross are all there in that order."},
+    "Front leg roundhouse, hooked kick, cross": {id:"i2SmHjlkpIQ", s:0, e:0, ch:"Luke Thom Kickboxing", t:"Cross, Round Kick, Hook Kick | No. 152", d:"1:08", x:1, n:"Same three strikes, different order: the cross comes first and the hook kick finishes. The plan's combo is roundhouse, hooked kick, then cross."}
+  };
+
+  var MOVE_LIST = BOX.filter(function(b){ return b.t === "move"; });
+  var COMBO_LIST = BOX.filter(function(b){ return b.t === "combo"; });
+
+  // ---- five phases, and three review days after each one ----
+  // a review day is a comprehensive pass over the phase that just ended, the same session
+  // three days running. The review days are boxing days, so the alternation runs through them.
+  var PHASE_BLOCKS = [5, 5, 5, 5, 7];
+  var PHASE_LABELS = [
+    "Footwork to Hook",
+    "Uppercut to Step-off and angles",
+    "Front kick to Kick defence",
+    "the first five combinations",
+    "the last five combinations and both shadowboxing blocks"
+  ];
+
+  function reviewBlock(phase, blocks){
+    var rows = blocks.map(function(b){
+      if (b.t === "combo") return { n: b.n + " (review)", reps: "2 x 10 = 20 reps", src: b.src };
+      if (b.t === "shadow") return { n: b.n + " (review)", reps: b.reps, cue: b.cue };
+      return { n: b.n + " (review)", reps: "50 reps", cue: b.cue };
+    });
+    return { t: "review", n: "Phase " + phase + " review", phase: phase, rows: rows };
+  }
+
+  // the boxing queue: the phase's blocks, then its three review days, and on to the next phase
+  var BOXSEQ = [];
+  (function buildSeq(){
+    var at = 0;
+    for (var p = 0; p < PHASE_BLOCKS.length; p++){
+      for (var k = 0; k < PHASE_BLOCKS[p]; k++) BOXSEQ.push(BOX[at++]);
+      BOXSEQ.push(reviewBlock(p + 1, BOXSEQ.slice(BOXSEQ.length - PHASE_BLOCKS[p])));
+    }
+  })();
+
+  // how many real training blocks sit before sequence position bi: a review teaches nothing new
+  function trainCount(bi){
+    var c = 0;
+    for (var i = 0; i < bi; i++){ if (BOXSEQ[i].t !== "review") c++; }
+    return c;
+  }
+
+  var BOX_DAYS = BOXSEQ.length * DAYS_PER_ITEM;    // 96 boxing days: 32 blocks of three
+  var GYM_DAYS = BOX_DAYS;                        // 96 gym days, one for one
+  var DAY_COUNT = GYM_DAYS + BOX_DAYS;            // 192 numbered days
+  var GYM_STEPS = Math.ceil(GYM_DAYS / 3);        // 32 ladder steps, one every three gym days
+
+  // day 1 gym, day 2 boxing, day 3 gym ... so each track counts its own days 1..81
+  function isGymDay(n){ return n % 2 === 1; }
+  function trackDay(n){ return isGymDay(n) ? (n + 1) / 2 : n / 2; }
+
+  // the five most recent movements before boxing block bi, newest first
+  function recentMoves(bi){
+    var learned = MOVE_LIST.slice(0, Math.min(trainCount(bi), MOVE_LIST.length));
+    return learned.slice(Math.max(0, learned.length - REVIEW_CAP)).reverse();
+  }
+
+  // every combination introduced before block bi, in the order he learned them
+  function earlierCombos(bi){
+    return COMBO_LIST.slice(0, Math.max(0, trainCount(bi) - MOVE_LIST.length));
+  }
+
+  function nextBlockName(bi){
+    return (bi + 1 < BOXSEQ.length) ? BOXSEQ[bi + 1].n : "";
+  }
+
+  var GYM = [
+    { tag: "Gym 1", title: "Back + Arms", items: [
+      { n: "Dumbbell Overhead Press", special: "press",
+        cue: "Stand tall, dumbbells at your shoulders, press up until the arms lock. Ribs down, no arching." },
+      { n: "One-Arm Dumbbell Row",
+        cue: "Hand on a chair or your knee, pull the dumbbell to your hip. Elbow close to the body." },
+      { n: "Hammer Curl",
+        cue: "Palms facing each other, elbows pinned to your sides. Lower slowly, no swinging." }
+    ]},
+    { tag: "Gym 2", title: "Chest + Legs + Abs", items: [
+      { n: "Dumbbell Floor Press",
+        cue: "Lie on the floor, elbows at 45 degrees. Press up, lower until the triceps touch the floor." },
+      { n: "Squat",
+        cue: "Dumbbells at your shoulders, feet shoulder-width. Sit down between your heels, chest tall, drive up through the whole foot." },
+      { n: "Hanging Leg Raise",
+        cue: "Hang from the bar, knees up to your chest. No swinging, lower with control." }
+    ]},
+    { tag: "Gym 3", title: "Static Holds", holds: true, items: [
+      { n: "Dead Hang on the Bar",
+        cue: "Full grip, shoulders active, ribs down. Breathe. Step down before your grip fails." },
+      { n: "Plank",
+        cue: "Elbows under shoulders, glutes tight, one straight line from head to heels." }
+    ]}
+  ];
+
+  // gym: the same three sessions on a loop. One more rep every three gym days, no ceiling.
+  var GYM_START = 8;      // working reps on the first step
+  var PRESS_START = 3;    // the overhead press is the heavy one, so it starts at three
+  var HOLD_START = 20;    // seconds, climbing two a step
+
+  function wkReps(s){ return GYM_START + (s - 1); }
+  function pressReps(s){ return PRESS_START + (s - 1); }
+  function holdSecs(s){ return HOLD_START + (s - 1) * 2; }
+
+  function gymLabel(tag, step, dayIn){
+    var head = "Block "+step+" of "+GYM_STEPS+", day "+dayIn+" of 3. ";
+    if (tag === "Gym 3") {
+      return head + (step === 1
+        ? "2 x "+holdSecs(1)+" seconds on both holds."
+        : "Two more seconds than last block: 2 x "+holdSecs(step)+" seconds on both holds.");
+    }
+    if (tag === "Gym 1") {
+      return head + (step === 1
+        ? "Press 2 x "+pressReps(1)+". Rows and curls 2 x "+wkReps(1)+"."
+        : "One more rep than last block: press 2 x "+pressReps(step)+", rows and curls 2 x "+wkReps(step)+".");
+    }
+    return head + (step === 1
+      ? "2 x "+wkReps(1)+" on every set."
+      : "One more rep than last block: 2 x "+wkReps(step)+" on every set.");
+  }
+
+
+  // g is that gym day's own position in its own queue of 81
+  function gymSession(g){
+    var step = Math.floor((g - 1) / 3) + 1;
+    var dayIn = (g - 1) % 3 + 1;
+    var fixed = GYM[(g - 1) % 3];
+    var base = fixed.holds ? "1 warm-up \u00b7 2 x "+holdSecs(step)+" sec" : "1 warm-up \u00b7 2 x "+wkReps(step);
+    var rows = fixed.items.map(function(it){
+      var reps = (it.special === "press") ? "2 warm-up \u00b7 2 x "+pressReps(step) : base;
+      return { n: it.n, reps: reps, cue: it.cue };
+    });
+    return { kind: "gym", tag: fixed.tag, title: fixed.title, items: rows,
+             block: { idx: step, total: GYM_STEPS, dayIn: dayIn } };
+  }
+
+  // b is that boxing day's own position in its own queue of 81
+  function kbSession(b){
+    var bi = Math.floor((b - 1) / DAYS_PER_ITEM);        // 0..31
+    var blk = BOXSEQ[bi];
+    var dayIn = (b - 1) % DAYS_PER_ITEM + 1;
+    var items = [WARMUP];
+
+    // a review day: warm-up, one row per item of the phase that just ended, conditioning
+    if (blk.t === "review"){
+      blk.rows.forEach(function(r){ items.push(r); });
+      items.push(CONDITIONING);
+      return { kind: "kb", tag: "Kickboxing", title: blk.n, items: items, review: true,
+               block: { idx: bi + 1, total: BOXSEQ.length, dayIn: dayIn,
+                        phase: blk.phase, label: PHASE_LABELS[blk.phase-1] } };
+    }
+
+    if (blk.t === "combo"){
+      items.push({ n: blk.n, reps: "5 x 10 = 50 reps", src: blk.src });
+    } else if (blk.t === "shadow"){
+      items.push({ n: blk.n, reps: blk.reps, cue: blk.cue });
+    } else {
+      items.push({ n: blk.n, reps: "5 x 20 = 100 reps", cue: blk.cue });
+    }
+
+    // five movements at most, newest first, so the session stays doable
+    recentMoves(bi).forEach(function(mv){
+      items.push({ n: mv.n + " (review)", reps: "50 reps", cue: mv.cue });
+    });
+
+    // during the combo blocks the combos he already has come back too
+    if (blk.t === "combo"){
+      earlierCombos(bi).forEach(function(c){
+        items.push({ n: c.n + " (review)", reps: "2 x 10 = 20 reps", src: c.src });
+      });
+    }
+
+    items.push(CONDITIONING);
+    return { kind: "kb", tag: "Kickboxing", title: blk.n, items: items,
+             block: { idx: bi + 1, total: BOXSEQ.length, dayIn: dayIn } };
+  }
+
+
+  // ---- numbered days ----
+  // one plain counter, gym and boxing alternating: day 1 gym, day 2 boxing, and on to 162.
+  // No dates, no weekdays, no weeks: the day number is the whole schedule.
+  var DAYS = [];
+  (function buildPlan(){
+    for (var n = 1; n <= DAY_COUNT; n++){
+      var ses = isGymDay(n) ? gymSession((n + 1) / 2) : kbSession(n / 2);
+      DAYS.push({ n: n, kind: ses.kind, tag: ses.tag, title: ses.title, block: ses.block,
+                  review: !!ses.review,
+                  label: (ses.review ? "Rev" : (ses.kind === "gym" ? "Gym" : "Box")), rows: ses.items });
+    }
+  })();
+
+
+  // ---- ticks, saved per day number ----
+  var KEY = "tp.day.";
+  var ticks = {};                                   // day number -> array of row indexes
+  function getTicks(n){
+    if (!ticks[n]){
+      var v = [];
+      try { v = JSON.parse(localStorage.getItem(KEY+n) || "[]"); } catch(e){ v = []; }
+      ticks[n] = Array.isArray(v) ? v.filter(function(i){ return typeof i === "number"; }) : [];
+    }
+    return ticks[n];
+  }
+  function setTicks(n, arr){
+    ticks[n] = arr;
+    try { localStorage.setItem(KEY+n, JSON.stringify(arr)); } catch(e){}
+  }
+
+  function isComplete(n){
+    var rows = DAYS[n-1].rows.length;
+    var t = getTicks(n);
+    for (var i = 0; i < rows; i++){ if (t.indexOf(i) < 0) return false; }
+    return true;
+  }
+  function isUnlocked(n){ return n === 1 || isComplete(n - 1); }
+  function firstIncomplete(){
+    for (var n = 1; n <= DAY_COUNT; n++){ if (!isComplete(n)) return n; }
+    return DAY_COUNT;                                // every day done
+  }
+
+  // some viewers open a local file with no storage at all, and then nothing would be kept.
+  // say so on the page instead of losing his ticks quietly.
+  var canSave = (function(){
+    try { localStorage.setItem("tp.probe", "1"); localStorage.removeItem("tp.probe"); return true; }
+    catch(e){ return false; }
+  })();
+
+  // ticks made in the earlier date-based version of this file keep their place: each old
+  // date maps to the training day it was, Fridays skipped. A day whose old tick list does
+  // not fit its rows any more (a carried-over row used to sit at the end) starts clean.
+  (function migrate(){
+    if (!canSave) return;
+    function iso(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+    var d = new Date(2026, 11, 12), map = {}, n = 0, guard = 0;
+    while (guard++ < 600){
+      if (d.getDay() !== 5){
+        n++; map[iso(d)] = n;
+        if (n >= DAY_COUNT) break;
+      }
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    }
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf("tp.done.") === 0) keys.push(k);
+      }
+    } catch(e){ return; }
+    keys.forEach(function(k){
+      var n2 = map[k.slice(8)];
+      if (!n2) return;
+      try { if (localStorage.getItem(KEY+n2) !== null) return; } catch(e){ return; }
+      var old;
+      try { old = JSON.parse(localStorage.getItem(k) || "[]"); } catch(e){ return; }
+      if (!Array.isArray(old) || !old.length) return;
+      var rows = DAYS[n2-1].rows.length;
+      var clean = old.filter(function(i){ return typeof i === "number" && i >= 0 && i < rows; });
+      if (clean.length !== old.length) return;
+      try { localStorage.setItem(KEY+n2, JSON.stringify(clean)); } catch(e){}
+    });
+  })();
+
+  var el = {
+    days: document.getElementById("days"),
+    fadeTop: document.getElementById("fadeTop"),
+    fadeBot: document.getElementById("fadeBot"),
+    lockNote: document.getElementById("lockNote"),
+    title: document.getElementById("title"),
+    sub: document.getElementById("sub"),
+    list: document.getElementById("list"),
+    week: document.getElementById("week"),
+    saveNote: document.getElementById("saveNote"),
+    phaseNote: document.getElementById("phaseNote"),
+    pctGym: document.getElementById("pctGym"),
+    fillGym: document.getElementById("fillGym"),
+    pctKb: document.getElementById("pctKb"),
+    fillKb: document.getElementById("fillKb")
+  };
+
+  // one bar per side of the plan: finished rows over the plan's own rows for that side.
+  function progressFor(kind){
+    var planned = 0, done = 0;
+    for (var n = 1; n <= DAY_COUNT; n++){
+      var day = DAYS[n-1];
+      if (day.kind !== kind) continue;
+      planned += day.rows.length;
+      var t = getTicks(n);
+      for (var i = 0; i < day.rows.length; i++){ if (t.indexOf(i) > -1) done++; }
+    }
+    return { pct: planned ? Math.round(done / planned * 100) : 0, done: done, total: planned };
+  }
+
+  function paintBars(){
+    [["gym", el.pctGym, el.fillGym], ["kb", el.pctKb, el.fillKb]].forEach(function(t){
+      var r = progressFor(t[0]);
+      t[1].textContent = r.pct + "%";
+      t[2].style.width = r.pct + "%";
+      t[1].setAttribute("title", r.done + " of " + r.total + " sets done");
+    });
+  }
+
+  var state = { day: 1 };
+
+
+
+  var ICON_LOCK = '<svg width="7" height="9" viewBox="0 0 9 11" aria-hidden="true">' +
+    '<path d="M2.3 4.6V3.2a2.2 2.2 0 014.4 0v1.4" fill="none" stroke="currentColor" stroke-width="1.2"/>' +
+    '<rect x="0.9" y="4.4" width="7.2" height="5.6" rx="1.3" fill="currentColor"/></svg>';
+  var ICON_TICK = '<svg width="9" height="8" viewBox="0 0 10 9" aria-hidden="true">' +
+    '<path d="M1 4.6l2.5 2.5L9 1.2" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function buildDays(){
+    var frag = document.createDocumentFragment();
+    DAYS.forEach(function(d){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.n = d.n;
+      b.innerHTML = "<b></b><span>"+d.n+"</span>";
+      b.addEventListener("click", function(){
+        if (state.day !== d.n){ state.day = d.n; render(); }
+      });
+      frag.appendChild(b);
+    });
+    el.days.appendChild(frag);
+  }
+
+  function paintDays(){
+    var f = firstIncomplete();
+    var btns = el.days.children;
+    for (var i = 0; i < btns.length; i++){
+      var b = btns[i], n = i + 1, d = DAYS[i];
+      var locked = !isUnlocked(n), done = isComplete(n), sel = (n === state.day);
+      var mark = b.firstChild;
+      b.setAttribute("aria-pressed", sel ? "true" : "false");
+      b.dataset.locked = locked ? "1" : "0";
+      b.dataset.done = (!locked && done) ? "1" : "0";
+      b.dataset.current = (!locked && n === f && !done) ? "1" : "0";
+      b.dataset.review = d.review ? "1" : "0";
+      if (locked) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+      var label = locked ? ICON_LOCK : (done ? ICON_TICK : d.label);
+      if (mark.dataset.k !== label){ mark.innerHTML = label; mark.dataset.k = label; }
+      b.setAttribute("aria-label",
+        "Day "+n+", "+(d.review ? "review day" : d.tag)+", "+(locked ? "locked" : done ? "done" : "open"));
+      b.title = locked ? "Locked" : "";
+    }
+  }
+
+  function paintFades(){
+    var d = el.days;
+    var room = d.scrollHeight - d.clientHeight;
+    el.fadeTop.dataset.on = (d.scrollTop > 4) ? "1" : "0";
+    el.fadeBot.dataset.on = (room > 4 && d.scrollTop < room - 4) ? "1" : "0";
+  }
+
+  function revealDay(){
+    var b = el.days.querySelector('button[aria-pressed="true"]');
+    if (!b || !el.days.clientHeight){ paintFades(); return; }
+    var top = b.offsetTop, bottom = top + b.offsetHeight;
+    var viewTop = el.days.scrollTop, viewBottom = viewTop + el.days.clientHeight;
+    if (top < viewTop + 6) el.days.scrollTop = Math.max(0, top - 10);
+    else if (bottom > viewBottom - 6) el.days.scrollTop = bottom - el.days.clientHeight + 10;
+    paintFades();
+  }
+
+  // ---- clips: one player per row, trimmed to the stretch that teaches the movement ----
+  function embedUrl(v, auto){
+    return "https://www.youtube-nocookie.com/embed/" + v.id +
+      "?rel=0&modestbranding=1&playsinline=1" +
+      (v.s ? "&start=" + v.s : "") + (v.e ? "&end=" + v.e : "") + (auto ? "&autoplay=1" : "");
+  }
+
+  function rowBase(v){ return "videos/" + v.id + "_" + v.s; }
+
+  // one player open at a time, inside its own row
+  function openRowVideo(li, v, name){
+    var box = li.querySelector(".rowvideo");
+    var wasOpen = box && !box.hidden;
+    [].forEach.call(el.list.querySelectorAll(".rowvideo"), function(b){ b.hidden = true; b.innerHTML = ""; });
+    [].forEach.call(el.list.querySelectorAll(".thumb"), function(t){ t.setAttribute("aria-expanded", "false"); });
+    if (wasOpen) return;
+    if (!box){ box = document.createElement("div"); box.className = "rowvideo"; li.appendChild(box); }
+    box.hidden = false;
+    box.innerHTML = "";
+    var th = li.querySelector(".thumb");
+    if (th) th.setAttribute("aria-expanded", "true");
+
+    // the local file when the videos folder is there, the trimmed YouTube player when it is not
+    var vid = document.createElement("video");
+    vid.controls = true; vid.preload = "metadata"; vid.playsInline = true;
+    vid.setAttribute("playsinline", "");
+    vid.src = rowBase(v) + ".mp4";
+    vid.addEventListener("error", function(){
+      box.innerHTML = "";
+      var f = document.createElement("iframe");
+      f.src = embedUrl(v, true);
+      f.title = name + " \u2014 " + v.ch;
+      f.setAttribute("allow", "accelerometer; encrypted-media; picture-in-picture");
+      f.setAttribute("allowfullscreen", "");
+      f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      box.appendChild(f);
+      var a = document.createElement("a");
+      a.className = "ytfall"; a.href = embedUrl(v, false); a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "YouTube \u2197";
+      a.title = "Open " + name + " trimmed on YouTube";
+      box.appendChild(a);
+      addExcNote(box, v);
+    });
+    box.appendChild(vid);
+    addExcNote(box, v);
+  }
+
+  // the three combos with no accredited clip are labelled as exceptions, with what differs
+  function addExcNote(box, v){
+    if (!v.x) return;
+    var p = document.createElement("p");
+    p.className = "exc";
+    p.textContent = "Exception source \u00b7 not accredited. " + (v.n || "");
+    box.appendChild(p);
+  }
+
+  var shown = { day: 0, current: 0 };      // what the strip was last scrolled to
+
+  function render(){
+    var d = DAYS[state.day-1];
+    var done = getTicks(state.day);
+    var locked = !isUnlocked(state.day);      // preview only: he has not finished the day before
+
+    paintDays();
+    var now = firstIncomplete();
+    if (state.day !== shown.day || now !== shown.current){
+      shown.day = state.day; shown.current = now;
+      revealDay();
+    }
+    el.saveNote.hidden = canSave;
+
+    el.title.textContent = d.tag + " \u00b7 " + d.title;
+    el.title.className = d.review ? "review" : "";
+    el.sub.textContent = "Day " + d.n + (d.review ? " \u00b7 review" : "") + (locked ? " \u00b7 preview" : "");
+
+    // on a review day the header carries the review colour and names the phase it goes back over
+    el.phaseNote.hidden = !d.review;
+    if (d.review){
+      el.phaseNote.textContent = "Review day \u00b7 Phase " + d.block.phase + ": " + d.block.label +
+        ". The same session three days running.";
+    }
+
+    // a locked day can be looked at, never started
+    el.lockNote.hidden = !locked;
+    if (locked){
+      el.lockNote.textContent = "Preview. Finish Day " + (d.n - 1) +
+        " first, then this one opens and the circles work.";
+    }
+
+    el.list.innerHTML = "";
+    d.rows.forEach(function(it, idx){
+      var row = document.createElement("li");
+      if (done.indexOf(idx) > -1) row.className = "done";
+      var txt = document.createElement("div");
+      txt.className = "txt";
+      txt.innerHTML = '<div class="name"></div><div class="reps"></div><div class="cue"></div><div class="src"></div>';
+      txt.querySelector(".name").textContent = it.n;
+      var repsEl = txt.querySelector(".reps");
+      repsEl.textContent = it.reps || "";
+      if (!it.reps) repsEl.style.display = "none";
+      var cueEl = txt.querySelector(".cue");
+      cueEl.textContent = it.cue || "";
+      if (!it.cue) cueEl.style.display = "none";
+      var srcEl = txt.querySelector(".src");
+      if (it.src){ srcEl.textContent = it.src; } else { srcEl.style.display = "none"; }
+      var tick = document.createElement("button");
+      tick.type = "button";
+      tick.className = "tick";
+      tick.setAttribute("aria-pressed", done.indexOf(idx) > -1 ? "true" : "false");
+      tick.innerHTML = "<span></span>";
+      if (locked){
+        tick.disabled = true;
+        tick.setAttribute("aria-label", "Preview only");
+      } else {
+        tick.setAttribute("aria-label", "Mark "+it.n+" done");
+        tick.addEventListener("click", function(){
+          var arr = getTicks(state.day).slice();
+          var at = arr.indexOf(idx);
+          if (at > -1) arr.splice(at, 1); else arr.push(idx);
+          setTicks(state.day, arr);
+          render();
+        });
+      }
+      var main = document.createElement("div");
+      main.className = "main";
+      main.appendChild(txt);
+      var clipName = it.n.replace(/ \(review\)$/, "");
+      var vinfo = VID[clipName];
+      if (vinfo){
+        var thumb = document.createElement("button");
+        thumb.type = "button";
+        thumb.className = "thumb";
+        thumb.setAttribute("aria-expanded", "false");
+        thumb.setAttribute("aria-label", "Play the clip for " + clipName);
+        var im = document.createElement("img");
+        im.alt = ""; im.src = rowBase(vinfo) + ".jpg";
+        im.addEventListener("error", function(){ im.style.display = "none"; });
+        thumb.appendChild(im);
+        var tri = document.createElement("span"); tri.className = "tri";
+        thumb.appendChild(tri);
+        if (vinfo.x){
+          var ex = document.createElement("span"); ex.className = "exc"; ex.textContent = "EXC";
+          thumb.appendChild(ex);
+          thumb.setAttribute("aria-label", "Play the clip for " + clipName + " (exception source)");
+        }
+        thumb.addEventListener("click", function(){ openRowVideo(row, vinfo, clipName); });
+        main.appendChild(thumb);
+      }
+      main.appendChild(tick);
+      row.appendChild(main);
+      el.list.appendChild(row);
+    });
+
+    if (d.kind === "kb") {
+      var b = d.block;
+      if (b.phase){
+        el.week.textContent = "Block "+b.idx+" of "+b.total+", day "+b.dayIn+" of 3. Phase "+b.phase+
+          " review: "+b.label+"."+
+          (b.dayIn < 3 ? " The same review tomorrow."
+                       : (nextBlockName(b.idx - 1) ? " Next block: "+nextBlockName(b.idx - 1)+"." : ""));
+      } else {
+        el.week.textContent = "Block "+b.idx+" of "+b.total+", day "+b.dayIn+" of 3."+
+          (nextBlockName(b.idx - 1) ? " Next block: "+nextBlockName(b.idx - 1)+"." : "");
+      }
+      el.week.hidden = false;
+    } else if (d.kind === "gym") {
+      el.week.textContent = gymLabel(d.tag, d.block.idx, d.block.dayIn);
+      el.week.hidden = false;
+    } else {
+      el.week.hidden = true;
+      el.week.textContent = "";
+    }
+
+    paintBars();
+  }
+
+  // deep link for checking: #d=12 opens day 12, but only once it is actually unlocked
+  var h = (location.hash || "").replace("#","");
+  var m1 = /d=(\d+)/.exec(h);
+
+  buildDays();
+  el.days.addEventListener("scroll", paintFades);
+  window.addEventListener("resize", paintFades);
+  state.day = firstIncomplete();
+  if (m1){
+    var want = parseInt(m1[1], 10);
+    if (want >= 1 && want <= DAY_COUNT) state.day = want;
+  }
+  render();
+  revealDay();
+})();
+</script>
+</body>
+</html>
