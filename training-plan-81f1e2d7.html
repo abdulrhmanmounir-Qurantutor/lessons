@@ -302,7 +302,10 @@ li{display:block}
     { t: "combo", n: "1-2, exit on an angle, 2", cue: "Leave the line before the second cross, so it lands from the side." },
     { t: "combo", n: "1-2, teep, roundhouse", cue: "The teep buys the distance for the kick behind it." },
     { t: "combo", n: "1-2, uppercut, low kick", cue: "Hands bring his guard up, the kick goes under it." },
-    { t: "combo", n: "1-2, hook to the body, high kick", cue: "The body hook drops his elbow, the high kick comes over the top." }
+    { t: "combo", n: "1-2, hook to the body, high kick", cue: "The body hook drops his elbow, the high kick comes over the top." },
+    { t: "combo", n: "1-2, slip, 2, low kick, exit", cue: "Jab, cross, slip the reply, cross again, low kick, then step off on an angle. Punches, a defence, a kick and a way out: everything he has, in one line." },
+    { t: "combo", n: "1-2, duck, 2-3, block or parry, 1-2, teep", cue: "Jab, cross, duck under the counter, cross and hook, take his answer on the block or the palm, 1-2 again, then the teep to reset the distance." },
+    { t: "combo", n: "1-2, hook to the body, uppercut, high kick, exit", cue: "Jab, cross, hook to the body, uppercut as he drops his hands, high kick over the top, then step off the line." },
   ];
 
   // clips: only the two playlists, and only where a clip teaches that movement.
@@ -329,14 +332,15 @@ li{display:block}
   // ---- five phases, and three review days after each one ----
   // a review day is a comprehensive pass over the phase that just ended, the same session
   // three days running. The review days are boxing days, so the rhythm runs through them.
-  var PHASE_BLOCKS = [5, 5, 5, 5, 4];
+  var PHASE_BLOCKS = [5, 5, 4, 6, 4, 3];
   var REVIEW_AFTER = 3;   // phases 1, 2 and 3 end with three review days; 4 and 5 do not
   var PHASE_LABELS = [
     "Stance and footwork to the Uppercut",
     "The body hook to the Angular exit",
-    "Teep to the first combination",
-    "Combinations 2 to 6",
-    "Combinations 7 to 10"
+    "Teep to the High kick",
+    "Combinations 1 to 6",
+    "Combinations 7 to 10",
+    "Integration combinations"
   ];
 
   function reviewBlock(phase, blocks){
