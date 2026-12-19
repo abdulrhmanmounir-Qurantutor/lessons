@@ -275,10 +275,10 @@ html[dir=ltr] .switch input:checked + .track::after{transform:translateX(18px)}
   background:var(--red);border:3px solid #fff;
   box-shadow:0 2px 8px rgba(0,0,0,.5);
 }
-.crop-rect .hd.nw{left:-7px;top:-7px;cursor:nwse-resize}
-.crop-rect .hd.ne{right:-7px;top:-7px;cursor:nesw-resize}
-.crop-rect .hd.sw{left:-7px;bottom:-7px;cursor:nesw-resize}
-.crop-rect .hd.se{right:-7px;bottom:-7px;cursor:nwse-resize}
+.crop-rect .hd.nw{left:-2px;top:-2px;cursor:nwse-resize}
+.crop-rect .hd.ne{right:-2px;top:-2px;cursor:nesw-resize}
+.crop-rect .hd.sw{left:-2px;bottom:-2px;cursor:nesw-resize}
+.crop-rect .hd.se{right:-2px;bottom:-2px;cursor:nwse-resize}
 .crop-badge{
   position:absolute;top:8px;inset-inline-start:8px;
   background:rgba(255,77,85,.92);color:#fff;font-size:11px;padding:3px 9px;border-radius:6px;
@@ -366,6 +366,8 @@ html[lang="en"] .cap-head small,
 html[lang="en"] .tl-head small,
 html[lang="en"] small.en{display:none}
 #btnLang{min-width:46px;font-family:var(--font-latin);font-weight:600}
+#btnUndo,#btnRedo{min-width:40px;font-size:16px;line-height:1;font-family:var(--font-latin)}
+#btnUndo.off,#btnRedo.off{opacity:.38}
 
 /* captions */
 .cap-head{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}
@@ -449,6 +451,8 @@ html[lang="en"] small.en{display:none}
     </div>
   </div>
   <div class="header-actions">
+    <button class="btn small" id="btnUndo" aria-label="undo" title="تراجع (Ctrl+Z)">↶</button>
+    <button class="btn small" id="btnRedo" aria-label="redo" title="إعادة (Ctrl+Shift+Z)">↷</button>
     <button class="btn small" id="btnLang" aria-label="language">EN</button>
     <button class="btn small ghost" id="btnHelp">؟</button>
     <button class="btn primary" id="btnExportTop">تصدير<span class="hide-sm"> الفيديو</span></button>
@@ -581,7 +585,9 @@ html[lang="en"] small.en{display:none}
         <h2><span class="dot"></span> الفيديو <small>Media</small></h2>
         <div class="stack">
           <button class="btn wide" id="btnImport">📁 اختيار فيديو من الجهاز</button>
+          <button class="btn small ghost wide" id="btnResume" style="display:none">↻ استئناف آخر فيديو</button>
           <div class="filemeta" id="fileMeta">لا يوجد فيديو بعد.</div>
+          <div class="filemeta" id="projState"></div>
         </div>
       </div>
 
@@ -605,7 +611,7 @@ html[lang="en"] small.en{display:none}
             <button class="btn small" id="btnFillFrame">ملء الإطار</button>
           </div>
           <button class="btn small ghost wide" id="btnResetCrop">إعادة ضبط الإطار</button>
-          <p class="hint">في وضع التعديل: اسحب المستطيل لتحريكه، واسحب الزوايا لتغيير حجمه.</p>
+          <p class="hint">في وضع التعديل: اسحب داخل الصورة لتحريكها، واسحب الزوايا لتقريبها. الصورة تملأ الإطار دايماً بدون مسافات، واللي تشوفه في المعاينة هو اللي هيطلع في الفيديو.</p>
         </div>
       </div>
 
@@ -1039,7 +1045,7 @@ video.crossOrigin = 'anonymous';
 video.style.cssText = 'position:absolute;width:1px;height:1px;opacity:.01;pointer-events:none;left:0;top:0;z-index:-1';
 document.body.appendChild(video);
 
-function importFile(file) {
+function importFile(file, handle) {
   if (!file) return;
   if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(file.name)) {
     toast('هذا الملف ليس فيديو');
@@ -1052,8 +1058,11 @@ function importFile(file) {
   state.media.url = url;
   state.media.name = file.name;
   state.media.bytes = file.size;
+  state.media.lastModified = file.lastModified || 0;
   state.media.peaks = null;
   state.media.peakErr = false;
+  state.ui.cutAnchor = null;
+  if (handle) rememberHandle(handle);
 
   video.src = url;
   video.load();
@@ -1076,6 +1085,11 @@ function importFile(file) {
     seekToOutput(0);
     buildWaveform(file);
     detectFps();
+    /* this device may already know this video: bring its project back */
+    const saved = projectFor(state.media);
+    if (saved) applyProject(saved);
+    else setProjState('empty');
+    undoReset();                 /* a fresh history for this video, starting from what he sees */
     setTimeout(() => { drawPreview(); drawTimeline(); }, 60);
   };
   video.onerror = () => {
@@ -1715,7 +1729,11 @@ function cropFit(W, H) {
   const ch = clamp(state.crop.h * sh, 8, sh);
   const cx = clamp(state.crop.x * sw, 0, sw - cw);
   const cy = clamp(state.crop.y * sh, 0, sh - ch);
-  const scale = Math.min(W / cw, H / ch);
+  /* a crop cut to the frame's own shape must FILL the frame, never leave a sliver
+     of background: rounding must not open a 2px band. Anything else is fitted
+     inside on purpose (that is the "whole video" view). */
+  const sameShape = Math.abs((cw / ch) - (W / H)) / (W / H) < 0.012;
+  const scale = sameShape ? Math.max(W / cw, H / ch) : Math.min(W / cw, H / ch);
   const dw = cw * scale, dh = ch * scale;
   return { cx: cx, cy: cy, cw: cw, ch: ch, dx: (W - dw) / 2, dy: (H - dh) / 2, dw: dw, dh: dh };
 }
@@ -1862,8 +1880,15 @@ const previewCanvas = $('preview');
 const pctx = previewCanvas.getContext('2d');
 let previewScale = 1;
 
+/* while cropping, the canvas takes the picture's own shape so the source is drawn
+   as large as the stage allows; otherwise it is the output frame. */
+function cropWorkSize() {
+  if (state.ui.cropMode && state.media.w > 0) return { w: state.media.w, h: state.media.h, crop: true };
+  return outSize();
+}
+
 function fitPreviewCanvas() {
-  const { w, h } = outSize();
+  const { w, h } = cropWorkSize();
   const stage = $('stage');
   const availW = Math.max(140, stage.clientWidth - 28);
   const narrow = window.innerWidth < 1100;
@@ -1882,17 +1907,20 @@ function fitPreviewCanvas() {
 }
 
 function drawPreview() {
-  const { w, h } = outSize();
+  const work = cropWorkSize();
+  const w = work.w, h = work.h;
   if (!pctx) return;
   pctx.setTransform(previewScale, 0, 0, previewScale, 0, 0);
-  if (state.ui.cropMode) drawCropView(pctx, w, h);
+  if (work.crop) drawCropView(pctx, w, h);
   else drawComposition(pctx, w, h, state.ui.t, previewScale, { preview: true });
   positionDragOverlay();
+  scheduleSave();
 }
 
 /* --- crop mode: show the whole source frame with the crop rectangle --- */
 function cropFitRect() {
-  const { w: W, h: H } = outSize();
+  const { w: W, h: H } = cropWorkSize();
+  if (state.ui.cropMode && state.media.w > 0) return { x: 0, y: 0, w: W, h: H, sc: 1 };
   const sw = state.media.w || 1080, sh = state.media.h || 1920;
   const sc = Math.min(W / sw, H / sh);
   const dw = sw * sc, dh = sh * sc;
@@ -1903,11 +1931,11 @@ function drawCropView(ctx, W, H) {
   ctx.setTransform(previewScale, 0, 0, previewScale, 0, 0);
   ctx.fillStyle = '#0a0b0d';
   ctx.fillRect(0, 0, W, H);
-  const f = cropFitRect();
   if (video.readyState >= 2) {
     ctx.save();
     if (supportsFilter) ctx.filter = 'brightness(' + (state.fx.brightness / 100) + ') contrast(' + (state.fx.contrast / 100) + ') saturate(' + (state.fx.saturation / 100) + ')';
-    try { ctx.drawImage(video, f.x, f.y, f.w, f.h); } catch (e) { }
+    /* the whole picture, as large as the preview allows */
+    try { ctx.drawImage(video, 0, 0, W, H); } catch (e) { }
     ctx.restore();
   }
   ctx.restore();
@@ -2225,6 +2253,26 @@ function drawTimeline() {
     }
   }
 
+  /* the cut he started: a dashed line at its first point */
+  if (state.ui.cutAnchor != null) {
+    const ax = Math.round(sx(clamp(state.ui.cutAnchor, 0, D))) + .5;
+    ctx.save();
+    ctx.strokeStyle = '#ffd94a';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(ax, g.waveTop - 6);
+    ctx.lineTo(ax, g.waveTop + g.waveH + 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffd94a';
+    ctx.font = '10px ' + TEXT_STACK;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('بداية القطع', ax + 4, g.waveTop - 5);
+    ctx.restore();
+  }
+
   /* trim handles */
   const hx1 = sx(tStart), hx2 = sx(tEnd);
   ctx.fillStyle = 'rgba(255,77,85,.18)';
@@ -2424,25 +2472,44 @@ $('btnCutTool').addEventListener('click', () => {
     ? 'وضع القص مفعّل: اسحب على الشريط لتحديد الجزء الذي تريد حذفه.'
     : 'اسحب على الشريط للتنقل. اسحب المقبضين الأحمرين لتحديد البداية والنهاية.';
 });
-$('btnCutHere').addEventListener('click', () => {
+/* the source second the playhead is really showing, or null on a card */
+function playheadSource() {
   const segs = currentSegs();
   const m = mapOutput(state.ui.t, segs);
-  const src = m.phase === 'body' ? m.src : (state.trim.start);
+  return (m.phase === 'body' && m.src != null) ? m.src : null;
+}
+function noSourceMsg() {
+  toast('حرّك المؤشر على الفيديو نفسه أولاً (مش على كارت البداية أو النهاية)');
+}
+
+$('btnCutHere').addEventListener('click', () => {
+  const src = playheadSource();
+  if (src == null) { noSourceMsg(); return; }
   state.ui.cutAnchor = src;
-  toast('تم تحديد بداية القطع. حرّك المؤشر ثم اضغط «إلى هنا».');
+  drawTimeline();
+  toast('تم تحديد بداية القطع عند ' + fmtTime(src) + '. حرّك المؤشر واضغط «إلى هنا».');
 });
 $('btnCutEnd').addEventListener('click', () => {
   if (state.ui.cutAnchor == null) { toast('اضغط «قص من هنا» أولاً'); return; }
-  const segs = currentSegs();
-  const m = mapOutput(state.ui.t, segs);
-  const src = m.phase === 'body' ? m.src : state.trim.end;
-  const a = Math.min(state.ui.cutAnchor, src), b = Math.max(state.ui.cutAnchor, src);
-  if (b - a < 0.05) { toast('القطع قصير جدًا'); return; }
+  const src = playheadSource();
+  if (src == null) { noSourceMsg(); return; }
+  const D = state.media.duration || 0;
+  const a = clamp(Math.min(state.ui.cutAnchor, src), 0, D);
+  const b = clamp(Math.max(state.ui.cutAnchor, src), 0, D);
+  if (b - a < 0.05) {
+    /* say exactly why, and keep the anchor so one more nudge finishes the cut */
+    toast('النقطتان في نفس المكان تقريبًا — حرّك المؤشر بعيدًا ثم اضغط «إلى هنا»');
+    return;
+  }
   const c = { id: newId(), start: a, end: b };
   state.cuts.push(c);
   state.ui.selectedCut = c.id;
   state.ui.cutAnchor = null;
-  refreshDurationUI(); drawTimeline();
+  refreshDurationUI();
+  /* stand on the cut so he sees it take effect straight away */
+  const back = srcToOut(a, currentSegs());
+  seekToOutput(back == null ? 0 : back);
+  drawTimeline();
   toast('تم قطع ' + fmtTime(b - a));
 });
 $('btnDelCut').addEventListener('click', () => {
@@ -2484,7 +2551,7 @@ function positionCropOverlay() {
   if (!state.ui.cropMode) return;
   const cw = previewCanvas.clientWidth, ch = previewCanvas.clientHeight;
   if (!cw) return;
-  const { w: W, h: H } = outSize();
+  const { w: W, h: H } = cropWorkSize();
   const f = cropFitRect();
   const fx = cw * f.x / W, fy = ch * f.y / H;
   const fw = cw * f.w / W, fh = ch * f.h / H;
@@ -2504,6 +2571,10 @@ cropRectEl.addEventListener('pointerdown', (e) => {
   const cw = previewCanvas.clientWidth, ch = previewCanvas.clientHeight;
   const { w: W, h: H } = outSize();
   const f = cropFitRect();
+  /* a crop that doesn't match the frame would leave bands: square it up first */
+  if (!cropIsShaped()) state.crop = coverizeCrop(state.crop);
+  positionCropOverlay();
+  drawPreview();
   cropDrag = {
     handle: handle || 'move',
     startX: e.clientX, startY: e.clientY,
@@ -2518,30 +2589,31 @@ cropRectEl.addEventListener('pointermove', (e) => {
   const dx = (e.clientX - cropDrag.startX) / Math.max(1, cropDrag.fw);
   const dy = (e.clientY - cropDrag.startY) / Math.max(1, cropDrag.fh);
   const o = cropDrag.orig;
-  const MIN = 0.08;
+  const A = cropA();
+  const hnd = cropDrag.handle;
   let r = { ...o };
-  if (cropDrag.handle === 'move') {
+  if (hnd === 'move') {
+    /* drag inside the frame: pan the picture, same zoom */
     r.x = clamp(o.x + dx, 0, 1 - o.w);
     r.y = clamp(o.y + dy, 0, 1 - o.h);
   } else {
-    if (cropDrag.handle.indexOf('w') >= 0) {
-      const nx = clamp(o.x + dx, 0, o.x + o.w - MIN);
-      r.w = o.w + (o.x - nx); r.x = nx;
-    }
-    if (cropDrag.handle.indexOf('e') >= 0) {
-      r.w = clamp(o.w + dx, MIN, 1 - o.x);
-    }
-    if (cropDrag.handle.indexOf('n') >= 0) {
-      const ny = clamp(o.y + dy, 0, o.y + o.h - MIN);
-      r.h = o.h + (o.y - ny); r.y = ny;
-    }
-    if (cropDrag.handle.indexOf('s') >= 0) {
-      r.h = clamp(o.h + dy, MIN, 1 - o.y);
-    }
+    /* a corner: zoom, keeping the frame's shape and the opposite corner still */
+    const left = hnd.indexOf('w') >= 0;
+    const top = hnd.indexOf('n') >= 0;
+    const ax = left ? o.x + o.w : o.x;     /* the corner that stays put */
+    const ay = top ? o.y + o.h : o.y;
+    const roomX = left ? ax : 1 - ax;
+    const roomY = top ? ay : 1 - ay;
+    let w = left ? o.w - dx : o.w + dx;
+    w = clamp(w, cropMinW(), Math.min(cropMaxW(), roomX, roomY / A));
+    const h = w * A;
+    r = { x: left ? ax - w : ax, y: top ? ay - h : ay, w: w, h: h };
+    r.x = clamp(r.x, 0, 1 - w);
+    r.y = clamp(r.y, 0, 1 - h);
   }
   state.crop = {
     x: round3(clamp(r.x, 0, 1)), y: round3(clamp(r.y, 0, 1)),
-    w: round3(clamp(r.w, MIN, 1 - r.x)), h: round3(clamp(r.h, MIN, 1 - r.y))
+    w: round3(clamp(r.w, cropMinW(), 1 - r.x)), h: round3(clamp(r.h, 0.001, 1 - r.y))
   };
   positionCropOverlay();
   drawPreview();
@@ -2561,8 +2633,47 @@ function setCropMode(on) {
   $('btnCropMode').classList.toggle('active', on);
   $('btnCropMode').textContent = on ? '✓ إنهاء تعديل الإطار' : '🔲 تعديل الإطار';
   if (on) { state.ui.dragMode = false; updateDragModeUI(); }
-  drawPreview();
+  fitPreviewCanvas();      /* the picture's shape while cropping, the frame's after */
   positionCropOverlay();
+}
+
+/* the crop is kept in the frame's own shape, so the picture fills the frame
+   edge to edge: no bands above, below or beside it, at any aspect.
+   In normalized source units h = w * A. */
+function cropA() {
+  const { w: W, h: H } = outSize();
+  const sw = state.media.w || 1, sh = state.media.h || 1;
+  return sw / ((W / H) * sh);
+}
+function cropMaxW() {
+  const A = cropA();
+  return Math.min(1, 1 / Math.max(0.0001, A));
+}
+function cropMinW() {
+  const A = cropA();
+  return Math.max(0.03, 0.02 / Math.max(0.0001, A));
+}
+function cropIsShaped() {
+  const A = cropA();
+  return Math.abs(state.crop.h - state.crop.w * A) < 0.004;
+}
+/* the largest frame-shaped rect that fits inside r, centred in r */
+function coverizeCrop(r) {
+  const A = cropA();
+  let w = Math.min(r.w, r.h / Math.max(0.0001, A), cropMaxW());
+  w = Math.max(cropMinW(), w);
+  let h = w * A;
+  if (h > 1) { h = 1; w = h / A; }
+  const cx = clamp(r.x + r.w / 2, w / 2, 1 - w / 2);
+  const cy = clamp(r.y + r.h / 2, h / 2, 1 - h / 2);
+  return { x: round3(cx - w / 2), y: round3(cy - h / 2), w: round3(w), h: round3(h) };
+}
+/* keep a crop he made filling the frame when the frame changes shape */
+function relockCrop() {
+  const r = state.crop;
+  const full = r.x <= 0.001 && r.y <= 0.001 && r.w >= 0.999 && r.h >= 0.999;
+  if (full) return;                       /* nothing chosen yet: the whole video stays as it is */
+  state.crop = coverizeCrop(r);
 }
 
 function fillFrameCrop() {
@@ -2707,6 +2818,7 @@ function deleteSelectedElement() {
   positionDragOverlay();
   updateDragBoxSel();
   toast(tr('تم حذف') + ' ' + tr(name) + ' — ' + tr('ترجّعه من مفتاحه في اللوحة'));
+  mark();
   return true;
 }
 
@@ -2832,6 +2944,11 @@ function chipRow(parent, items, current, onPick) {
 }
 
 /* ---------- media / import ---------- */
+window.addEventListener('pagehide', () => { if (projDirty) { projDirty = false; saveProjectNow(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && projDirty) { projDirty = false; saveProjectNow(); }
+});
+
 function wireImport() {
   const input = mk('input');
   input.type = 'file';
@@ -2842,8 +2959,34 @@ function wireImport() {
   });
   document.body.appendChild(input);
   window.__pickVideo = () => input.click();
-  $('btnImport').addEventListener('click', () => input.click());
-  $('btnImportBig').addEventListener('click', () => input.click());
+
+  /* Chromium can hand back a file handle, which lets the next visit reopen the
+     same video in one click. Everywhere else the plain input is used. */
+  const pick = async () => {
+    if (window.showOpenFilePicker) {
+      try {
+        const handles = await window.showOpenFilePicker({
+          multiple: false,
+          types: [{ description: 'Video', accept: { 'video/*': ['.mp4', '.mov', '.m4v', '.webm', '.mkv', '.3gp'] } }]
+        });
+        if (handles && handles[0]) {
+          const f = await handles[0].getFile();
+          importFile(f, handles[0]);
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;   /* he cancelled the picker */
+      }
+    }
+    input.click();
+  };
+  $('btnImport').addEventListener('click', pick);
+  $('btnImportBig').addEventListener('click', pick);
+  const rb = $('btnResume');
+  if (rb) rb.addEventListener('click', resumeLast);
+  offerResume();
+  wireUndo();
+  updateUndoUI();
 }
 
 /* ---------- aspect ---------- */
@@ -2896,6 +3039,7 @@ function wireAspect() {
       if (v === 'video') { applyVideoSize(); return; }   /* follow the video's own shape */
       state.aspect = v;
       state.ui.videoSize = false;                        /* a preset is manual again */
+      relockCrop();                                      /* his crop keeps filling the frame */
       updateSizeMeta();
       fitPreviewCanvas();
       drawPreview();
@@ -3617,7 +3761,7 @@ function collectPreset(name) {
   };
 }
 
-function applyPreset(p) {
+function applyPreset(p, opts) {
   if (!p) return;
   if (p.aspect) state.aspect = p.aspect;
   if (typeof p.videoSize === 'boolean') state.ui.videoSize = p.videoSize;
@@ -3676,7 +3820,7 @@ function applyPreset(p) {
     if (src.logo && src.logo.dataUrl) loadImg(src.logo.dataUrl, im => { target.logo.img = im; drawPreview(); positionDragOverlay(); });
   });
   syncUIFromState();
-  toast('تم تحميل الإعداد المسبق');
+  if (!(opts && opts.silent)) toast('تم تحميل الإعداد المسبق');
 }
 
 function loadImg(url, cb) {
@@ -3725,6 +3869,328 @@ function wirePresets() {
       paintPresets();
       toast('تم حفظ الإعداد المسبق');
     }
+  });
+}
+
+/* ============================================================
+   14b. THE PROJECT SAVES ITSELF, PER VIDEO
+   Cuts, the trim window, captions, overlays and the frame settings are
+   kept in this browser, keyed to the video itself (name + size + modified
+   time + length). Reopen the same file and everything comes back.
+   Nothing leaves the device: localStorage and IndexedDB on this origin.
+   ============================================================ */
+
+const PROJ_KEY = 'am_reel_projects_v2';
+const PROJ_MAX = 10;
+
+function videoKeyOf(m) {
+  if (!m) return '';
+  return [m.name || '', m.size || 0, m.lastModified || 0, Math.round((m.duration || 0) * 10) / 10].join('|');
+}
+function readProjects() {
+  try { return JSON.parse(localStorage.getItem(PROJ_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function projectFor(m) {
+  if (!m || !m.duration) return null;
+  const all = readProjects();
+  const hit = all[videoKeyOf(m)];
+  return (hit && hit.cuts !== undefined) ? hit : null;
+}
+
+/* what to save: the preset bundle plus the trim window and the cuts */
+function collectProject() {
+  const p = collectPreset('project');
+  p.v = 2;
+  p.trim = { start: state.trim.start, end: state.trim.end };
+  p.cuts = state.cuts.map(c => ({ start: c.start, end: c.end }));
+  return p;
+}
+/* the built-in photo is already in the file; don't store it again */
+function slimProject(p) {
+  if (p.brand && p.brand.logo && p.brand.logo.dataUrl === DEFAULT_PHOTO) p.brand.logo.dataUrl = null;
+  ['intro', 'outro'].forEach(k => {
+    if (p[k] && p[k].logo && p[k].logo.dataUrl === DEFAULT_PHOTO) p[k].logo.dataUrl = null;
+  });
+  return p;
+}
+
+let projStateHoldUntil = 0;
+
+function setProjState(kind, extra) {
+  const el = $('projState');
+  if (!el) return;
+  /* a restore message stays up for a moment instead of flicking to "saving" */
+  if ((kind === 'saving' || kind === 'saved') && Date.now() < projStateHoldUntil) return;
+  if (kind === 'restored') projStateHoldUntil = Date.now() + 4000;
+  const txt = {
+    saved: tr('المشروع محفوظ على جهازك'),
+    saving: tr('جارٍ الحفظ…'),
+    restored: tr('تم استرجاع مشروعك المحفوظ'),
+    empty: tr('مفيش مشروع محفوظ للفيديو ده لسه'),
+    full: tr('تعذّر الحفظ: مساحة المتصفح ممتلئة')
+  }[kind] || '';
+  el.textContent = (extra || txt) ? (extra || txt) : '';
+  el.style.color = kind === 'full' ? '#ff8a90' : '';
+}
+
+let projTimer = 0, projDirty = false;
+
+function scheduleSave() {
+  if (!state.media.url || !state.media.duration) return;
+  projDirty = true;
+  if (projTimer) return;
+  setProjState('saving');
+  projTimer = setTimeout(() => {
+    projTimer = 0;
+    if (projDirty) { projDirty = false; saveProjectNow(); }
+  }, 900);
+}
+
+function saveProjectNow() {
+  const m = state.media;
+  if (!m.url || !m.duration) return false;
+  const key = videoKeyOf(m);
+  const all = readProjects();
+  try { all[key] = slimProject(collectProject()); } catch (e) { setProjState('full'); return false; }
+  const byNewest = Object.keys(all).sort((a, b) => (all[b].ts || 0) - (all[a].ts || 0));
+  byNewest.slice(PROJ_MAX).forEach(k => delete all[k]);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      localStorage.setItem(PROJ_KEY, JSON.stringify(all));
+      setProjState('saved');
+      return true;
+    } catch (e) {
+      /* out of room: drop the oldest project that is not this one, then retry */
+      const oldest = Object.keys(all).sort((a, b) => (all[a].ts || 0) - (all[b].ts || 0))[0];
+      if (!oldest || oldest === key) { setProjState('full'); return false; }
+      delete all[oldest];
+    }
+  }
+  setProjState('full');
+  return false;
+}
+
+function forgetProject(m) {
+  const all = readProjects();
+  const k = videoKeyOf(m || state.media);
+  if (all[k]) { delete all[k]; try { localStorage.setItem(PROJ_KEY, JSON.stringify(all)); } catch (e) { } }
+}
+
+/* put a saved project back on the loaded video */
+function applyProject(p, opts) {
+  if (!p) return false;
+  const quiet = !!(opts && opts.silent);
+  const keepTime = !!(opts && opts.keepTime);
+  applyPreset(p, { silent: true });          /* aspect, crop, speed, bg, fx, brand, cards, captions */
+  const D = state.media.duration || 0;
+  if (p.trim) {
+    const a = clamp(Number(p.trim.start) || 0, 0, D);
+    const b = clamp(Number(p.trim.end) || D, 0, D);
+    state.trim = (b - a > 0.05) ? { start: a, end: b } : { start: 0, end: D };
+  }
+  if (Array.isArray(p.cuts)) {
+    state.cuts = p.cuts
+      .map(c => ({ id: newId(), start: clamp(Number(c.start) || 0, 0, D), end: clamp(Number(c.end) || 0, 0, D) }))
+      .filter(c => c.end - c.start > 0.02);
+  }
+  state.ui.selectedCut = null;
+  state.ui.cutAnchor = null;
+  if (!keepTime) state.ui.t = 0;
+  refreshDurationUI();
+  syncUIFromState();
+  paintCaptionList();
+  drawCapStrip();
+  seekToOutput(keepTime ? clamp(state.ui.t, 0, totalOut()) : 0);
+  drawPreview();
+  drawTimeline();
+  if (quiet) return true;
+  const n = state.cuts.length, c = state.captions.length;
+  const bits = [];
+  if (n) bits.push(n + ' ' + tr(n === 1 ? 'قطع' : 'قطوع'));
+  if (c) bits.push(c + ' ' + tr(c === 1 ? 'تعليق' : 'تعليقات'));
+  setProjState('restored', tr('تم استرجاع مشروعك') + (bits.length ? ' — ' + bits.join(' · ') : ''));
+  toast(tr('تم استرجاع مشروعك') + (bits.length ? ' — ' + bits.join(' · ') : ''));
+  return true;
+}
+
+/* the last file handle, so Chromium can bring the video back in one click */
+const IDB_NAME = 'am_reel_files', IDB_STORE = 'handles', HANDLE_KEY = 'last-video';
+
+function idbOpen() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) { rej(new Error('no idb')); return; }
+    const r = indexedDB.open(IDB_NAME, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbPut(k, v) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(v, k);
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbGet(k) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const rq = tx.objectStore(IDB_STORE).get(k);
+    rq.onsuccess = () => res(rq.result || null);
+    rq.onerror = () => rej(rq.error);
+  });
+}
+async function rememberHandle(handle) {
+  try {
+    if (!handle || typeof handle.getFile !== 'function') return;
+    await idbPut(HANDLE_KEY, { handle: handle, name: state.media.name, key: videoKeyOf(state.media) });
+    offerResume();
+  } catch (e) { }
+}
+async function offerResume() {
+  const btn = $('btnResume');
+  if (!btn) return;
+  if (!window.showOpenFilePicker) { btn.style.display = 'none'; return; }
+  let rec = null;
+  try { rec = await idbGet(HANDLE_KEY); } catch (e) { }
+  if (!rec || !rec.handle) { btn.style.display = 'none'; return; }
+  btn.style.display = '';
+  btn.textContent = '↻ ' + tr('استئناف آخر فيديو') + (rec.name ? ' — ' + rec.name : '');
+}
+async function resumeLast() {
+  let rec = null;
+  try { rec = await idbGet(HANDLE_KEY); } catch (e) { }
+  if (!rec || !rec.handle) { toast(tr('مفيش فيديو محفوظ')); return; }
+  try {
+    let perm = 'granted';
+    if (rec.handle.queryPermission) perm = await rec.handle.queryPermission({ mode: 'read' });
+    if (perm !== 'granted' && rec.handle.requestPermission) perm = await rec.handle.requestPermission({ mode: 'read' });
+    if (perm !== 'granted') { toast(tr('المتصفح لم يسمح بفتح الملف. اختَر الفيديو يدويًا.')); return; }
+    const f = await rec.handle.getFile();
+    importFile(f, rec.handle);
+  } catch (e) {
+    toast(tr('تعذّر فتح الفيديو المحفوظ. اختَر الفيديو يدويًا.'));
+  }
+}
+
+/* ============================================================
+   14c. UNDO / REDO
+   Every edit is a snapshot of the same state the project saves, so undo
+   restores exactly what the preview and the panels show, and the saved
+   project follows along. Ctrl+Z back, Ctrl+Shift+Z or Ctrl+Y forward.
+   Inside a text field the browser's own text undo is left alone.
+   ============================================================ */
+
+const UNDO_MAX = 30;
+let undoStack = [], redoStack = [], lastSnap = null;
+
+/* pictures are stored once and referenced, so 30 steps don't copy megabytes */
+const imgPool = new Map();
+let imgSeq = 0;
+function imgId(str) {
+  for (const [id, v] of imgPool) if (v === str) return id;
+  const id = 'i' + (++imgSeq);
+  imgPool.set(id, str);
+  return id;
+}
+function snapshotJSON() {
+  const p = collectProject();
+  delete p.ts;
+  return JSON.stringify(p, (k, v) => {
+    if (typeof v === 'string' && v.length > 4000 && v.slice(0, 5) === 'data:') return { __img: imgId(v) };
+    return v;
+  });
+}
+function snapshotState() { return JSON.parse(snapshotJSON(), (k, v) => (v && v.__img ? (imgPool.get(v.__img) || null) : v)); }
+
+function undoReset() {
+  undoStack = []; redoStack = [];
+  lastSnap = state.media.url ? snapshotJSON() : null;
+  updateUndoUI();
+}
+/* called after an edit: the previous snapshot becomes the undo step */
+function mark() {
+  if (!state.media.url) return;
+  const snap = snapshotJSON();
+  if (snap === lastSnap) { updateUndoUI(); return; }
+  if (lastSnap != null) {
+    undoStack.push(lastSnap);
+    if (undoStack.length > UNDO_MAX) undoStack.shift();
+  }
+  lastSnap = snap;
+  redoStack.length = 0;
+  updateUndoUI();
+}
+
+function restoreSnapshot(json, keepTime) {
+  if (json == null) return;
+  const obj = JSON.parse(json, (k, v) => (v && v.__img ? (imgPool.get(v.__img) || null) : v));
+  applyProject(obj, { silent: true, keepTime: !!keepTime });
+  lastSnap = json;
+}
+
+function undo() {
+  if (!undoStack.length) { toast(tr('مفيش تعديل أترجع عنه')); return; }
+  const here = snapshotJSON();
+  const prev = undoStack.pop();
+  redoStack.push(here);
+  if (redoStack.length > UNDO_MAX) redoStack.shift();
+  restoreSnapshot(prev, true);
+  updateUndoUI();
+  toast(tr('تم الرجوع عن آخر تعديل'));
+  scheduleSave();
+}
+function redo() {
+  if (!redoStack.length) { toast(tr('مفيش تعديل أتقدّم له')); return; }
+  const here = snapshotJSON();
+  const next = redoStack.pop();
+  undoStack.push(here);
+  if (undoStack.length > UNDO_MAX) undoStack.shift();
+  restoreSnapshot(next, true);
+  updateUndoUI();
+  toast(tr('تمت الإعادة'));
+  scheduleSave();
+}
+
+function updateUndoUI() {
+  const u = $('btnUndo'), r = $('btnRedo');
+  if (u) { u.disabled = !undoStack.length; u.classList.toggle('off', !undoStack.length); }
+  if (r) { r.disabled = !redoStack.length; r.classList.toggle('off', !redoStack.length); }
+}
+
+/* one step per gesture: a slider drag or a burst of typing is one edit */
+let markTimer = 0;
+function scheduleMark() {
+  if (!state.media.url) return;
+  if (markTimer) return;
+  markTimer = setTimeout(() => { markTimer = 0; mark(); }, 350);
+}
+
+function inTextField(t) {
+  if (!t) return false;
+  const tag = t.tagName || '';
+  return !!t.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+function wireUndo() {
+  const u = $('btnUndo'), r = $('btnRedo');
+  if (u) u.addEventListener('click', undo);
+  if (r) r.addEventListener('click', redo);
+
+  document.addEventListener('keydown', (e) => {
+    const k = (e.key || '').toLowerCase();
+    if (!(e.ctrlKey || e.metaKey) || k !== 'z' && k !== 'y') return;
+    if (inTextField(e.target)) return;      /* let the browser undo the text itself */
+    e.preventDefault();
+    if (k === 'y' || (k === 'z' && e.shiftKey)) redo(); else undo();
+  });
+
+  /* any edit gesture, whatever control it came from */
+  ['input', 'change', 'click', 'pointerup'].forEach(ev => {
+    document.addEventListener(ev, () => { if (!markTimer) scheduleMark(); }, true);
   });
 }
 
@@ -4515,6 +4981,24 @@ const I18N_EN = {
 "لا توجد إعدادات محفوظة بعد.": "No saved presets yet.",
   "مقاس الفيديو": "Video size",
   "تم حذف": "Removed",
+  "المشروع محفوظ على جهازك": "Saved on your device",
+  "جارٍ الحفظ…": "Saving…",
+  "تم استرجاع مشروعك المحفوظ": "Your saved project is back",
+  "مفيش مشروع محفوظ للفيديو ده لسه": "Nothing saved for this video yet",
+  "تعذّر الحفظ: مساحة المتصفح ممتلئة": "Could not save: browser storage is full",
+  "تم استرجاع مشروعك": "Project restored",
+  "قطع": "cut",
+  "قطوع": "cuts",
+  "تعليق": "caption",
+  "تعليقات": "captions",
+  "استئناف آخر فيديو": "Resume last video",
+  "مفيش فيديو محفوظ": "No saved video",
+  "المتصفح لم يسمح بفتح الملف. اختَر الفيديو يدويًا.": "The browser did not allow opening the file. Pick the video by hand.",
+  "تعذّر فتح الفيديو المحفوظ. اختَر الفيديو يدويًا.": "Could not open the saved video. Pick it by hand.",
+  "مفيش تعديل أترجع عنه": "Nothing to undo",
+  "تم الرجوع عن آخر تعديل": "Undone",
+  "مفيش تعديل أتقدّم له": "Nothing to redo",
+  "تمت الإعادة": "Redone",
   "ترجّعه من مفتاحه في اللوحة": "switch it back on in the panel",
   "يضبط الإطار على شكل الفيديو المحمّل": "Sets the frame to the shape of the loaded video",
   "حمّل فيديو أولاً": "Load a video first",
