@@ -2676,6 +2676,40 @@ function updateDragBoxSel() {
   });
 }
 
+/* --- Delete / Backspace removes the element selected on the preview ---
+   Only an overlay element can be selected, so the video is never touched: the
+   element leaves the picture and its switch in the panel brings it back. */
+function elementLabel(id, isCard) {
+  const list = isCard ? CARD_EL_SPECS : BRAND_SPEC;
+  const hit = list.filter(x => x.id === id)[0];
+  return hit ? hit.name : '';
+}
+
+function deleteSelectedElement() {
+  if (!state.ui.dragMode || !state.ui.selEl) return false;
+  const src = dragSource();
+  const id = state.ui.selEl;
+  const el = src.obj[id];
+  if (!el || !el.on) return false;
+  el.on = false;
+  state.ui.selEl = null;
+  const name = elementLabel(id, !!src.card);
+  if (src.card) {
+    const reg = cardRegs[src.card + ':' + id];
+    if (reg && reg.on) reg.on.set(false);
+    openCardGroup(src.card, id);
+  } else {
+    const reg = brandInputs[id];
+    if (reg && reg.on) reg.on.set(false);
+    openBrandGroup(id);
+  }
+  drawPreview();
+  positionDragOverlay();
+  updateDragBoxSel();
+  toast(tr('تم حذف') + ' ' + tr(name) + ' — ' + tr('ترجّعه من مفتاحه في اللوحة'));
+  return true;
+}
+
 function positionDragOverlay() {
   if (!state.ui.dragMode) { dragLayer.classList.remove('on'); return; }
   ensureDragBoxes();
@@ -2977,6 +3011,7 @@ const BRAND_SPEC = [
 const brandInputs = {};
 const brandGroups = {};
 const cardGroups = {};   /* key + ':' + element id -> its group, for the cards */
+const cardRegs = {};     /* key + ':' + element id -> its controls, so a delete can flip its switch */
 
 function openBrandGroup(id) {
   const g = brandGroups[id];
@@ -3197,6 +3232,7 @@ function buildCardEditors() {
         hint: spec.id === 'logo' ? 'مكان الصورة يظهر الآن كإطار مؤقت في المعاينة فقط' : ''
       }, { cardEl: key + ':' + spec.id });
       cardGroups[key + ':' + spec.id] = made.group;
+      cardRegs[key + ':' + spec.id] = made.reg;
     });
     body.appendChild(brandWrap);
 
@@ -4478,6 +4514,8 @@ const I18N_EN = {
 "الملف جاهز على جهازك بصيغة ": "The file is ready on your device as ",
 "لا توجد إعدادات محفوظة بعد.": "No saved presets yet.",
   "مقاس الفيديو": "Video size",
+  "تم حذف": "Removed",
+  "ترجّعه من مفتاحه في اللوحة": "switch it back on in the panel",
   "يضبط الإطار على شكل الفيديو المحمّل": "Sets the frame to the shape of the loaded video",
   "حمّل فيديو أولاً": "Load a video first",
   "الإطار على مقاس الفيديو": "Frame set to the video size",
@@ -4684,6 +4722,8 @@ function rebuildBrandPanel() {
 }
 function rebuildCardEditors() {
   $('cardEditors').innerHTML = '';
+  for (const k in cardRegs) delete cardRegs[k];
+  for (const k in cardGroups) delete cardGroups[k];
   buildCardEditors();
 }
 function rebuildFx() {
@@ -4711,6 +4751,15 @@ function wireMisc() {
   $('btnFillFrame').addEventListener('click', fillFrameCrop);
   $('btnResetCrop').addEventListener('click', resetCrop);
   $('btnDragMode').addEventListener('click', () => { state.ui.dragMode = !state.ui.dragMode; updateDragModeUI(); });
+
+  /* Delete or Backspace on the keyboard removes the element selected in the preview */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+    const t = e.target;
+    const tag = (t && t.tagName) ? t.tagName : '';
+    if (t && (t.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT')) return;
+    if (deleteSelectedElement()) { e.preventDefault(); e.stopPropagation(); }
+  });
   $('btnResetBrand').addEventListener('click', () => {
     const logo = state.brand.logo.img, logoUrl = state.brand.logo.dataUrl;
     state.brand = DEFAULT_BRAND();
