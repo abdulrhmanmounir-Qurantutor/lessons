@@ -3,182 +3,266 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>خطة تدريب الهيبة — ثلاث مراحل</title>
+<title>هيبة المسلم ووقاره</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root{--charcoal:#26272c;--red:#ff4d55;--line:#e6e6ea;--muted:#6b6d76}
+  :root{--charcoal:#26272c;--red:#ff4d55;--line:#e3e3e8}
   *{box-sizing:border-box}
-  body{margin:0;padding:22px 14px 36px;background:#f5f5f7;color:var(--charcoal);font-family:'Amiri',serif;font-size:17px;line-height:1.85}
-  .sheet{max-width:1000px;margin:0 auto 22px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08)}
-  header{background:var(--charcoal);color:#fff;padding:20px 22px}
-  header h1{margin:0;font-size:23px;font-weight:700}
-  header p{margin:6px 0 0;font-size:12.5px;color:#c9cbd3;font-family:'Poppins',sans-serif;letter-spacing:.2px}
-  table{width:100%;border-collapse:collapse}
-  caption{caption-side:top;text-align:right;padding:16px 20px 10px;font-size:18px;font-weight:700}
-  caption span{display:inline-block;border-right:4px solid var(--red);padding-right:10px}
-  th,td{padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;text-align:right}
-  thead th{background:#fafafb;font-size:13px;color:var(--muted);font-family:'Poppins',sans-serif;font-weight:600}
-  tbody tr:last-child td{border-bottom:none}
-  td.num{width:34px;color:var(--red);font-family:'Poppins',sans-serif;font-weight:600}
-  td.name{width:26%;font-weight:700}
-  .note{padding:0 20px 20px;color:var(--muted);font-size:14px}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;padding:22px 14px 40px;background:#f5f5f7;color:var(--charcoal);
+       font-family:'Amiri',serif;-webkit-tap-highlight-color:transparent}
+  .sheet{max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;
+         box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  header{background:var(--charcoal);color:#fff;padding:22px 22px 20px;text-align:center}
+  header h1{margin:0;font-size:24px;font-weight:700;line-height:1.6}
+  header h1::after{content:'';display:block;width:54px;height:3px;border-radius:2px;
+                   background:var(--red);margin:12px auto 0}
+  .prog{display:flex;align-items:center;gap:10px;margin:16px 0 0}
+  .bar{position:relative;flex:1 1 auto;min-width:0;height:4px;border-radius:3px;background:rgba(255,255,255,.18)}
+  .pfill{position:absolute;right:0;top:0;height:100%;width:0;background:var(--red);border-radius:3px;
+         transition:width .18s ease}
+  .pv{flex:0 0 auto;min-width:40px;text-align:right;font-family:'Poppins',sans-serif;font-size:12px;
+      font-weight:600;color:#c9cbd3;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+  .board{padding:26px 22px 30px;--inset:5px}
+  .grp+.grp{margin-top:32px}
+  .lbl{font-family:'Amiri',serif;font-size:13px;color:#9b9da7;line-height:1.5;white-space:nowrap;
+       margin:0 var(--inset) 7px;text-align:right}
+  .lbl b{font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;
+         direction:ltr;unicode-bidi:isolate}
+  .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:0}
+  .sq{display:block;width:100%;margin:0;padding:0 0 4px;border:0;background:none;cursor:pointer;
+      touch-action:manipulation;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;outline:none}
+  .bx{display:block;position:relative;width:100%;aspect-ratio:1/1}
+  .bx::before{content:'';position:absolute;inset:var(--inset);border-radius:8px;background:#fff;
+              border:1.5px solid var(--line);transition:background .12s ease,border-color .12s ease}
+  .sq.on .bx::before{background:var(--red);border-color:var(--red)}
+  .sq:focus-visible .bx::before{outline:2px solid var(--charcoal);outline-offset:2px}
+  .n{display:block;margin-top:3px;font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:500;
+     line-height:1;color:#000;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums;
+     direction:ltr;unicode-bidi:isolate}
   @media (max-width:760px){
-    body{padding:12px 8px 26px;font-size:16.5px}
+    body{padding:10px 10px 24px}
     .sheet{border-radius:14px}
-    header{padding:16px 14px}
-    header h1{font-size:20px}
-    thead{display:none}
-    table, tbody, td{display:block;width:100%}
-    tr{display:flex;flex-direction:column;width:100%}
-    tr{border:1px solid var(--line);border-radius:14px;margin:12px 10px 0;padding:8px 4px}
-    td{border:none;padding:5px 12px}
-    td.num{width:auto;font-size:13px}
-    td.name{width:auto;font-size:17px}
-    td[data-label]::before{content:attr(data-label);display:block;font-family:'Poppins',sans-serif;font-size:11.5px;color:var(--muted);margin-bottom:2px;font-weight:600}
-    caption{display:block;width:100%;padding:14px 14px 2px;font-size:17px;text-align:right}
-    td.num[data-label]::before{display:none}
-    .note{padding:10px 16px 18px}
+    header{padding:18px 14px 16px}
+    header h1{font-size:21px}
+    .board{padding:16px 10px 22px;--inset:3px}
+    .grp+.grp{margin-top:24px}
+    .lbl{font-size:12.5px;margin-bottom:6px}
+    .lbl b{font-size:11.5px}
+    .prog{margin-top:14px;gap:9px}
+    .pv{font-size:11.5px;min-width:38px}
+    .bx::before{border-radius:7px}
+    .n{font-size:9.5px;margin-top:3px}
   }
-
-  td.chk{width:46px;text-align:center;vertical-align:middle}
-  .tick{width:27px;height:27px;border-radius:9px;border:2px solid #d3d4da;background:#fff;color:transparent;
-        font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;line-height:1;cursor:pointer;
-        display:inline-flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}
-  .tick.on{background:var(--red);border-color:var(--red);color:#fff}
-  tr.done td.name, tr.done td.drill{opacity:.5}
-  tr.done td.name{text-decoration:line-through}
-  @media (max-width:760px){
-    td.chk{order:-1;width:auto;padding:2px 12px 0}
-    .tick{width:26px;height:26px}
-  }
-  @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0}}
 </style>
 </head>
 <body>
-
 <div class="sheet">
   <header>
-    <h1>خطة تدريب الهيبة — ثلاث مراحل</h1>
-    <p dir="ltr" style="text-align:left">14 items &middot; 3 stages &middot; 154 days</p>
+    <h1>هيبة المسلم ووقاره</h1>
+    <div class="prog">
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+           aria-label="نسبة ما أنجزته من الخطة"><div class="pfill"></div></div>
+      <span class="pv" dir="ltr">0%</span>
+    </div>
   </header>
-  <table>
-    <caption><span>المراحل</span></caption>
-    <thead><tr><th>المرحلة</th><th>المدة لكل عنصر</th><th>طول الدورة</th></tr></thead>
-    <tbody>
-      <tr><td class="name" data-label="المرحلة">1. التأسيس</td><td data-label="المدة لكل عنصر">يوم واحد لكل عنصر</td><td data-label="طول الدورة">14 يومًا</td></tr>
-      <tr><td class="name" data-label="المرحلة">2. التثبيت</td><td data-label="المدة لكل عنصر">ثلاثة أيام لكل عنصر</td><td data-label="طول الدورة">42 يومًا</td></tr>
-      <tr><td class="name" data-label="المرحلة">3. التمكين</td><td data-label="المدة لكل عنصر">أسبوع لكل عنصر</td><td data-label="طول الدورة">14 أسبوعًا</td></tr>
-    </tbody>
-  </table>
-  <p class="note">المجموع 154 يومًا (نحو خمسة أشهر)، وتُكرَّر العناصر بالترتيب نفسه في كل مرحلة.</p>
+  <main class="board" id="board">
+    <div class="grp" data-g="1">
+      <div class="lbl">المرحلة الأولى: <b>1</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_1" aria-pressed="false" aria-label="المربع 1"><span class="bx"></span><span class="n">1</span></button>
+      </div>
+    </div>
+    <div class="grp" data-g="2">
+      <div class="lbl">المرحلة الثانية: <b>4</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_2" aria-pressed="false" aria-label="المربع 2"><span class="bx"></span><span class="n">2</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_3" aria-pressed="false" aria-label="المربع 3"><span class="bx"></span><span class="n">3</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_4" aria-pressed="false" aria-label="المربع 4"><span class="bx"></span><span class="n">4</span></button>
+      </div>
+    </div>
+    <div class="grp" data-g="3">
+      <div class="lbl">المرحلة الثالثة: <b>7</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_5" aria-pressed="false" aria-label="المربع 5"><span class="bx"></span><span class="n">5</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_6" aria-pressed="false" aria-label="المربع 6"><span class="bx"></span><span class="n">6</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_7" aria-pressed="false" aria-label="المربع 7"><span class="bx"></span><span class="n">7</span></button>
+      </div>
+    </div>
+    <div class="grp" data-g="4">
+      <div class="lbl">المرحلة الرابعة: <b>21</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_8" aria-pressed="false" aria-label="المربع 8"><span class="bx"></span><span class="n">8</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_9" aria-pressed="false" aria-label="المربع 9"><span class="bx"></span><span class="n">9</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_10" aria-pressed="false" aria-label="المربع 10"><span class="bx"></span><span class="n">10</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_11" aria-pressed="false" aria-label="المربع 11"><span class="bx"></span><span class="n">11</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_12" aria-pressed="false" aria-label="المربع 12"><span class="bx"></span><span class="n">12</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_13" aria-pressed="false" aria-label="المربع 13"><span class="bx"></span><span class="n">13</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_14" aria-pressed="false" aria-label="المربع 14"><span class="bx"></span><span class="n">14</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_15" aria-pressed="false" aria-label="المربع 15"><span class="bx"></span><span class="n">15</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_16" aria-pressed="false" aria-label="المربع 16"><span class="bx"></span><span class="n">16</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_17" aria-pressed="false" aria-label="المربع 17"><span class="bx"></span><span class="n">17</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_18" aria-pressed="false" aria-label="المربع 18"><span class="bx"></span><span class="n">18</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_19" aria-pressed="false" aria-label="المربع 19"><span class="bx"></span><span class="n">19</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_20" aria-pressed="false" aria-label="المربع 20"><span class="bx"></span><span class="n">20</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_21" aria-pressed="false" aria-label="المربع 21"><span class="bx"></span><span class="n">21</span></button>
+      </div>
+    </div>
+    <div class="grp" data-g="5">
+      <div class="lbl">المرحلة الخامسة: <b>30</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_22" aria-pressed="false" aria-label="المربع 22"><span class="bx"></span><span class="n">22</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_23" aria-pressed="false" aria-label="المربع 23"><span class="bx"></span><span class="n">23</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_24" aria-pressed="false" aria-label="المربع 24"><span class="bx"></span><span class="n">24</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_25" aria-pressed="false" aria-label="المربع 25"><span class="bx"></span><span class="n">25</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_26" aria-pressed="false" aria-label="المربع 26"><span class="bx"></span><span class="n">26</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_27" aria-pressed="false" aria-label="المربع 27"><span class="bx"></span><span class="n">27</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_28" aria-pressed="false" aria-label="المربع 28"><span class="bx"></span><span class="n">28</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_29" aria-pressed="false" aria-label="المربع 29"><span class="bx"></span><span class="n">29</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_30" aria-pressed="false" aria-label="المربع 30"><span class="bx"></span><span class="n">30</span></button>
+      </div>
+    </div>
+    <div class="grp" data-g="6">
+      <div class="lbl">المرحلة السادسة: <b>50</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_31" aria-pressed="false" aria-label="المربع 31"><span class="bx"></span><span class="n">31</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_32" aria-pressed="false" aria-label="المربع 32"><span class="bx"></span><span class="n">32</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_33" aria-pressed="false" aria-label="المربع 33"><span class="bx"></span><span class="n">33</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_34" aria-pressed="false" aria-label="المربع 34"><span class="bx"></span><span class="n">34</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_35" aria-pressed="false" aria-label="المربع 35"><span class="bx"></span><span class="n">35</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_36" aria-pressed="false" aria-label="المربع 36"><span class="bx"></span><span class="n">36</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_37" aria-pressed="false" aria-label="المربع 37"><span class="bx"></span><span class="n">37</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_38" aria-pressed="false" aria-label="المربع 38"><span class="bx"></span><span class="n">38</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_39" aria-pressed="false" aria-label="المربع 39"><span class="bx"></span><span class="n">39</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_40" aria-pressed="false" aria-label="المربع 40"><span class="bx"></span><span class="n">40</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_41" aria-pressed="false" aria-label="المربع 41"><span class="bx"></span><span class="n">41</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_42" aria-pressed="false" aria-label="المربع 42"><span class="bx"></span><span class="n">42</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_43" aria-pressed="false" aria-label="المربع 43"><span class="bx"></span><span class="n">43</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_44" aria-pressed="false" aria-label="المربع 44"><span class="bx"></span><span class="n">44</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_45" aria-pressed="false" aria-label="المربع 45"><span class="bx"></span><span class="n">45</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_46" aria-pressed="false" aria-label="المربع 46"><span class="bx"></span><span class="n">46</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_47" aria-pressed="false" aria-label="المربع 47"><span class="bx"></span><span class="n">47</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_48" aria-pressed="false" aria-label="المربع 48"><span class="bx"></span><span class="n">48</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_49" aria-pressed="false" aria-label="المربع 49"><span class="bx"></span><span class="n">49</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_50" aria-pressed="false" aria-label="المربع 50"><span class="bx"></span><span class="n">50</span></button>
+      </div>
+    </div>
+    <div class="grp" data-g="7">
+      <div class="lbl">المرحلة السابعة: <b>75</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_51" aria-pressed="false" aria-label="المربع 51"><span class="bx"></span><span class="n">51</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_52" aria-pressed="false" aria-label="المربع 52"><span class="bx"></span><span class="n">52</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_53" aria-pressed="false" aria-label="المربع 53"><span class="bx"></span><span class="n">53</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_54" aria-pressed="false" aria-label="المربع 54"><span class="bx"></span><span class="n">54</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_55" aria-pressed="false" aria-label="المربع 55"><span class="bx"></span><span class="n">55</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_56" aria-pressed="false" aria-label="المربع 56"><span class="bx"></span><span class="n">56</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_57" aria-pressed="false" aria-label="المربع 57"><span class="bx"></span><span class="n">57</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_58" aria-pressed="false" aria-label="المربع 58"><span class="bx"></span><span class="n">58</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_59" aria-pressed="false" aria-label="المربع 59"><span class="bx"></span><span class="n">59</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_60" aria-pressed="false" aria-label="المربع 60"><span class="bx"></span><span class="n">60</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_61" aria-pressed="false" aria-label="المربع 61"><span class="bx"></span><span class="n">61</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_62" aria-pressed="false" aria-label="المربع 62"><span class="bx"></span><span class="n">62</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_63" aria-pressed="false" aria-label="المربع 63"><span class="bx"></span><span class="n">63</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_64" aria-pressed="false" aria-label="المربع 64"><span class="bx"></span><span class="n">64</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_65" aria-pressed="false" aria-label="المربع 65"><span class="bx"></span><span class="n">65</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_66" aria-pressed="false" aria-label="المربع 66"><span class="bx"></span><span class="n">66</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_67" aria-pressed="false" aria-label="المربع 67"><span class="bx"></span><span class="n">67</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_68" aria-pressed="false" aria-label="المربع 68"><span class="bx"></span><span class="n">68</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_69" aria-pressed="false" aria-label="المربع 69"><span class="bx"></span><span class="n">69</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_70" aria-pressed="false" aria-label="المربع 70"><span class="bx"></span><span class="n">70</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_71" aria-pressed="false" aria-label="المربع 71"><span class="bx"></span><span class="n">71</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_72" aria-pressed="false" aria-label="المربع 72"><span class="bx"></span><span class="n">72</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_73" aria-pressed="false" aria-label="المربع 73"><span class="bx"></span><span class="n">73</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_74" aria-pressed="false" aria-label="المربع 74"><span class="bx"></span><span class="n">74</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_75" aria-pressed="false" aria-label="المربع 75"><span class="bx"></span><span class="n">75</span></button>
+      </div>
+    </div>
+    <div class="grp" data-g="8">
+      <div class="lbl">المرحلة الثامنة: <b>90</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_76" aria-pressed="false" aria-label="المربع 76"><span class="bx"></span><span class="n">76</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_77" aria-pressed="false" aria-label="المربع 77"><span class="bx"></span><span class="n">77</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_78" aria-pressed="false" aria-label="المربع 78"><span class="bx"></span><span class="n">78</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_79" aria-pressed="false" aria-label="المربع 79"><span class="bx"></span><span class="n">79</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_80" aria-pressed="false" aria-label="المربع 80"><span class="bx"></span><span class="n">80</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_81" aria-pressed="false" aria-label="المربع 81"><span class="bx"></span><span class="n">81</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_82" aria-pressed="false" aria-label="المربع 82"><span class="bx"></span><span class="n">82</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_83" aria-pressed="false" aria-label="المربع 83"><span class="bx"></span><span class="n">83</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_84" aria-pressed="false" aria-label="المربع 84"><span class="bx"></span><span class="n">84</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_85" aria-pressed="false" aria-label="المربع 85"><span class="bx"></span><span class="n">85</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_86" aria-pressed="false" aria-label="المربع 86"><span class="bx"></span><span class="n">86</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_87" aria-pressed="false" aria-label="المربع 87"><span class="bx"></span><span class="n">87</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_88" aria-pressed="false" aria-label="المربع 88"><span class="bx"></span><span class="n">88</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_89" aria-pressed="false" aria-label="المربع 89"><span class="bx"></span><span class="n">89</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_90" aria-pressed="false" aria-label="المربع 90"><span class="bx"></span><span class="n">90</span></button>
+      </div>
+    </div>
+    <div class="grp" data-g="9">
+      <div class="lbl">المرحلة التاسعة: <b>100</b></div>
+      <div class="cells">
+      <button type="button" class="sq" data-k="hayba_sq_91" aria-pressed="false" aria-label="المربع 91"><span class="bx"></span><span class="n">91</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_92" aria-pressed="false" aria-label="المربع 92"><span class="bx"></span><span class="n">92</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_93" aria-pressed="false" aria-label="المربع 93"><span class="bx"></span><span class="n">93</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_94" aria-pressed="false" aria-label="المربع 94"><span class="bx"></span><span class="n">94</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_95" aria-pressed="false" aria-label="المربع 95"><span class="bx"></span><span class="n">95</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_96" aria-pressed="false" aria-label="المربع 96"><span class="bx"></span><span class="n">96</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_97" aria-pressed="false" aria-label="المربع 97"><span class="bx"></span><span class="n">97</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_98" aria-pressed="false" aria-label="المربع 98"><span class="bx"></span><span class="n">98</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_99" aria-pressed="false" aria-label="المربع 99"><span class="bx"></span><span class="n">99</span></button>
+      <button type="button" class="sq" data-k="hayba_sq_100" aria-pressed="false" aria-label="المربع 100"><span class="bx"></span><span class="n">100</span></button>
+      </div>
+    </div>
+  </main>
 </div>
-
-<div class="sheet">
-  <header>
-    <h1>المرحلة الأولى — التأسيس</h1>
-    <p>14 عنصرًا &middot; يوم واحد لكل عنصر &middot; 14 يومًا</p>
-  </header>
-  <table>
-    <caption><span>تدريب كل عنصر — يوم واحد</span></caption>
-    <thead><tr><th>#</th><th>العنصر</th><th>التدريب</th><th class="chkth"></th></tr></thead>
-    <tbody>
-      <tr><td class="num" data-label="#">1</td><td class="name" data-label="العنصر">غض البصر</td><td data-label="التدريب">يوم كامل تغضّ فيه بصرك عمّا لا يخصّك: لا تقليب في حسابات الناس، ولا تتبّع تفاصيلهم.</td><td class="chk"><button class="tick" type="button" data-key="s1-i1" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">2</td><td class="name" data-label="العنصر">كثرة الكلام</td><td data-label="التدريب">لا تتكلّم إلا لحاجة، وسجّل كل مرّة تكلّمت فيها بلا فائدة.</td><td class="chk"><button class="tick" type="button" data-key="s1-i2" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">3</td><td class="name" data-label="العنصر">الإفراط في المزاح</td><td data-label="التدريب">يوم بلا مزاح، ابتسامة فقط.</td><td class="chk"><button class="tick" type="button" data-key="s1-i3" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">4</td><td class="name" data-label="العنصر">الجدال والمراء</td><td data-label="التدريب">إذا اختلفت، قل «وجهة نظرك» واترك النقاش.</td><td class="chk"><button class="tick" type="button" data-key="s1-i4" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">5</td><td class="name" data-label="العنصر">إفشاء الأسرار</td><td data-label="التدريب">لا تذكر شيئًا عن بيتك أو عن غيرك إلا في حدّه.</td><td class="chk"><button class="tick" type="button" data-key="s1-i5" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">6</td><td class="name" data-label="العنصر">التباهي وكثرة الشكوى</td><td data-label="التدريب">لا مدح لنفسك ولا شكوى، واكتفِ بالحمد.</td><td class="chk"><button class="tick" type="button" data-key="s1-i6" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">7</td><td class="name" data-label="العنصر">التدخل فيما لا يعنيك</td><td data-label="التدريب">لا تسأل عن شؤون أحد إلا إذا طُلب منك.</td><td class="chk"><button class="tick" type="button" data-key="s1-i7" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">8</td><td class="name" data-label="العنصر">إهمال الحدود الشخصية</td><td data-label="التدريب">قل «لا» مرّة واحدة بهدوء، دون تبرير.</td><td class="chk"><button class="tick" type="button" data-key="s1-i8" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">9</td><td class="name" data-label="العنصر">كثرة اللوم والعتاب</td><td data-label="التدريب">تجاهل هفوة واحدة اليوم، ولو كنت محقًّا.</td><td class="chk"><button class="tick" type="button" data-key="s1-i9" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">10</td><td class="name" data-label="العنصر">التردّد وعدم الحسم</td><td data-label="التدريب">قرار واحد في اليوم، ولا ترجع فيه.</td><td class="chk"><button class="tick" type="button" data-key="s1-i10" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">11</td><td class="name" data-label="العنصر">الانفعال السريع والغضب</td><td data-label="التدريب">عند أول استفزاز: اصمت عشر ثوانٍ قبل الرد.</td><td class="chk"><button class="tick" type="button" data-key="s1-i11" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">12</td><td class="name" data-label="العنصر">إهانة النفس</td><td data-label="التدريب">لا سخرية من نفسك اليوم، واقبل مدحًا دون تكذيب.</td><td class="chk"><button class="tick" type="button" data-key="s1-i12" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">13</td><td class="name" data-label="العنصر">الإخلال بالمروءة والآداب</td><td data-label="التدريب">راجع هيئتك: اللفظ، والمجلس، والهاتف.</td><td class="chk"><button class="tick" type="button" data-key="s1-i13" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">14</td><td class="name" data-label="العنصر">تناقض الأقوال مع الأفعال</td><td data-label="التدريب">نفّذ شيئًا واحدًا ممّا تعظ به.</td><td class="chk"><button class="tick" type="button" data-key="s1-i14" aria-label="تم">&#10003;</button></td></tr>
-    </tbody>
-  </table>
-  <p class="note">سجّل في المساء: ما نجح، وما رجع، وما شعرت به من الناس.</p>
-</div>
-
-<div class="sheet">
-  <header>
-    <h1>المرحلة الثانية — التثبيت</h1>
-    <p>14 عنصرًا &middot; ثلاثة أيام لكل عنصر &middot; 42 يومًا</p>
-  </header>
-  <table>
-    <caption><span>تدريب كل عنصر — ثلاثة أيام</span></caption>
-    <thead><tr><th>#</th><th>العنصر</th><th>التدريب</th><th class="chkth"></th></tr></thead>
-    <tbody>
-      <tr><td class="num" data-label="#">1</td><td class="name" data-label="العنصر">غض البصر</td><td data-label="التدريب">ثلاثة أيام: كلّما وقع بصرك على ما لا يخصّك، حوّله في الحال.</td><td class="chk"><button class="tick" type="button" data-key="s2-i1" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">2</td><td class="name" data-label="العنصر">كثرة الكلام</td><td data-label="التدريب">يومان صمت زائد، ويوم واحد كلام محدود.</td><td class="chk"><button class="tick" type="button" data-key="s2-i2" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">3</td><td class="name" data-label="العنصر">الإفراط في المزاح</td><td data-label="التدريب">ثلاثة أيام: مزحة واحدة في اليوم كأقصى حد.</td><td class="chk"><button class="tick" type="button" data-key="s2-i3" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">4</td><td class="name" data-label="العنصر">الجدال والمراء</td><td data-label="التدريب">لا تناقش رأيًا لم يُطلب منك.</td><td class="chk"><button class="tick" type="button" data-key="s2-i4" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">5</td><td class="name" data-label="العنصر">إفشاء الأسرار</td><td data-label="التدريب">اسأل نفسك: «لمن هذا الكلام؟» قبل أن تتكلّم.</td><td class="chk"><button class="tick" type="button" data-key="s2-i5" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">6</td><td class="name" data-label="العنصر">التباهي وكثرة الشكوى</td><td data-label="التدريب">شكوى واحدة في اليوم كأقصى حد، ثم حلّ.</td><td class="chk"><button class="tick" type="button" data-key="s2-i6" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">7</td><td class="name" data-label="العنصر">التدخل فيما لا يعنيك</td><td data-label="التدريب">لا تعليق على اختيارات الناس.</td><td class="chk"><button class="tick" type="button" data-key="s2-i7" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">8</td><td class="name" data-label="العنصر">إهمال الحدود الشخصية</td><td data-label="التدريب">اعتذر عن طلب لا يناسبك بلا شرح طويل.</td><td class="chk"><button class="tick" type="button" data-key="s2-i8" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">9</td><td class="name" data-label="العنصر">كثرة اللوم والعتاب</td><td data-label="التدريب">عتاب واحد في اليوم كأقصى حد.</td><td class="chk"><button class="tick" type="button" data-key="s2-i9" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">10</td><td class="name" data-label="العنصر">التردّد وعدم الحسم</td><td data-label="التدريب">وعد واحد تنفّذه في وقته.</td><td class="chk"><button class="tick" type="button" data-key="s2-i10" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">11</td><td class="name" data-label="العنصر">الانفعال السريع والغضب</td><td data-label="التدريب">تنفّس، وأخّر الرد ساعة.</td><td class="chk"><button class="tick" type="button" data-key="s2-i11" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">12</td><td class="name" data-label="العنصر">إهانة النفس</td><td data-label="التدريب">لا تعتذر عن وجودك، ولا تصغّر عملك.</td><td class="chk"><button class="tick" type="button" data-key="s2-i12" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">13</td><td class="name" data-label="العنصر">الإخلال بالمروءة والآداب</td><td data-label="التدريب">التزم أدب المجلس حتى مع من لا تعرفه.</td><td class="chk"><button class="tick" type="button" data-key="s2-i13" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">14</td><td class="name" data-label="العنصر">تناقض الأقوال مع الأفعال</td><td data-label="التدريب">لا تنصح بشيء إلا وقد بدأت به.</td><td class="chk"><button class="tick" type="button" data-key="s2-i14" aria-label="تم">&#10003;</button></td></tr>
-    </tbody>
-  </table>
-  <p class="note">لا تنتقل إلى العنصر التالي حتى يصبح القرار سهلًا عليك.</p>
-</div>
-
-<div class="sheet">
-  <header>
-    <h1>المرحلة الثالثة — التمكين</h1>
-    <p>14 عنصرًا &middot; أسبوع لكل عنصر &middot; 14 أسبوعًا</p>
-  </header>
-  <table>
-    <caption><span>تدريب كل عنصر — أسبوع كامل</span></caption>
-    <thead><tr><th>#</th><th>العنصر</th><th>التدريب</th><th class="chkth"></th></tr></thead>
-    <tbody>
-      <tr><td class="num" data-label="#">1</td><td class="name" data-label="العنصر">غض البصر</td><td data-label="التدريب">أسبوع: بصرك في حدود حاجتك، ولا تتبع ما لا يعنيك.</td><td class="chk"><button class="tick" type="button" data-key="s3-i1" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">2</td><td class="name" data-label="العنصر">كثرة الكلام</td><td data-label="التدريب">لا تبدأ حديثًا، وأجب بقدر السؤال.</td><td class="chk"><button class="tick" type="button" data-key="s3-i2" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">3</td><td class="name" data-label="العنصر">الإفراط في المزاح</td><td data-label="التدريب">مزاح في موضعه فقط، ومع من يليق.</td><td class="chk"><button class="tick" type="button" data-key="s3-i3" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">4</td><td class="name" data-label="العنصر">الجدال والمراء</td><td data-label="التدريب">استمع إلى النهاية، ولا تصحّح إلا إذا سُئلت.</td><td class="chk"><button class="tick" type="button" data-key="s3-i4" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">5</td><td class="name" data-label="العنصر">إفشاء الأسرار</td><td data-label="التدريب">كل سرّ يبقى في حدّه، ولو ثقُل.</td><td class="chk"><button class="tick" type="button" data-key="s3-i5" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">6</td><td class="name" data-label="العنصر">التباهي وكثرة الشكوى</td><td data-label="التدريب">لا تذكر ما فعلته، ولا تشتكِ إلا لمن يطلب حلًّا.</td><td class="chk"><button class="tick" type="button" data-key="s3-i6" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">7</td><td class="name" data-label="العنصر">التدخل فيما لا يعنيك</td><td data-label="التدريب">أمسك لسانك عن التفاصيل التي لا تعنيك.</td><td class="chk"><button class="tick" type="button" data-key="s3-i7" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">8</td><td class="name" data-label="العنصر">إهمال الحدود الشخصية</td><td data-label="التدريب">حدّ واضح في المزاح والنقد، ولو أغضب.</td><td class="chk"><button class="tick" type="button" data-key="s3-i8" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">9</td><td class="name" data-label="العنصر">كثرة اللوم والعتاب</td><td data-label="التدريب">اختر معركة واحدة تستحقّ، واترك الباقي.</td><td class="chk"><button class="tick" type="button" data-key="s3-i9" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">10</td><td class="name" data-label="العنصر">التردّد وعدم الحسم</td><td data-label="التدريب">قراراتك كلها في موعدها، ولو صغيرة.</td><td class="chk"><button class="tick" type="button" data-key="s3-i10" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">11</td><td class="name" data-label="العنصر">الانفعال السريع والغضب</td><td data-label="التدريب">لا ردّ وأنت غاضب، أبدًا.</td><td class="chk"><button class="tick" type="button" data-key="s3-i11" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">12</td><td class="name" data-label="العنصر">إهانة النفس</td><td data-label="التدريب">كلامك عن نفسك ككلامك عن رجل تحترمه.</td><td class="chk"><button class="tick" type="button" data-key="s3-i12" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">13</td><td class="name" data-label="العنصر">الإخلال بالمروءة والآداب</td><td data-label="التدريب">مظهرك ومجلسك كما تحبّ أن تُرى.</td><td class="chk"><button class="tick" type="button" data-key="s3-i13" aria-label="تم">&#10003;</button></td></tr>
-      <tr><td class="num" data-label="#">14</td><td class="name" data-label="العنصر">تناقض الأقوال مع الأفعال</td><td data-label="التدريب">قُل أقلّ، وافعل أكثر.</td><td class="chk"><button class="tick" type="button" data-key="s3-i14" aria-label="تم">&#10003;</button></td></tr>
-    </tbody>
-  </table>
-  <p class="note">راجع الأسبوع كلّ جمعة، وأعد العنصر الذي ضعف.</p>
-</div>
-
-
 <script>
 (function(){
-  var KEY='hayba_training_done_v1', done={};
-  try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+  var board=document.getElementById('board');
+  var boxes=board.querySelectorAll('.sq');
+  (function migrate(){
+    var OLD=[1, 2, 4, 14, 9, 20, 25, 15, 10];
+    try{
+      var abs=0;
+      for(var g=0;g<OLD.length;g++){
+        for(var i=1;i<=OLD[g];i++){
+          abs++;
+          var ok='hayba_sq_'+(g+1)+'_'+i, nk='hayba_sq_'+abs;
+          var v=localStorage.getItem(ok);
+          if(v!==null){
+            if(v==='1' && localStorage.getItem(nk)!=='1') localStorage.setItem(nk,'1');
+            localStorage.removeItem(ok);
+          }
+        }
+      }
+    }catch(e){}
+  })();
+  var bar=document.querySelector('.bar'), pfill=document.querySelector('.pfill'), pv=document.querySelector('.pv');
+  function refresh(){
+    var n=0;
+    for(var i=0;i<boxes.length;i++){ if(boxes[i].classList.contains('on')) n++; }
+    var pct=boxes.length?Math.round(n/boxes.length*100):0;
+    pfill.style.width=pct+'%';
+    pv.textContent=pct+'%';
+    bar.setAttribute('aria-valuenow',pct);
+  }
+  function keyOf(b){return b.getAttribute('data-k');}
+  function read(k){try{return localStorage.getItem(k)==='1';}catch(e){return false;}}
+  function write(k,on){try{ if(on){localStorage.setItem(k,'1');} else {localStorage.removeItem(k);} }catch(e){}}
   function paint(b){
-    var on=!!done[b.getAttribute('data-key')];
+    var on=read(keyOf(b));
     b.classList.toggle('on',on);
-    var tr=b.closest('tr'); if(tr) tr.classList.toggle('done',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
   }
-  var all=document.querySelectorAll('.tick');
-  for(var i=0;i<all.length;i++){
-    (function(b){
-      paint(b);
-      b.addEventListener('click',function(){
-        var k=b.getAttribute('data-key');
-        if(done[k]){delete done[k];}else{done[k]=1;}
-        paint(b);
-        try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}
-      });
-    })(all[i]);
-  }
+  for(var i=0;i<boxes.length;i++){(function(b){
+    paint(b);
+    b.addEventListener('click',function(){
+      var k=keyOf(b), on=!read(k);
+      write(k,on);
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+      refresh();
+    });
+  })(boxes[i]);}
+  refresh();
 })();
 </script>
 </body>
