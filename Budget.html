@@ -90,6 +90,7 @@ button{cursor:pointer;border:0;background:none}
 
 /* ---------- rows: item tiles ---------- */
 .rows{display:grid;gap:7px;padding:8px 14px 4px;align-items:stretch}
+.rows.flow{grid-auto-flow:column;grid-template-rows:repeat(var(--nrows,1),auto)}
 .rows.c1{grid-template-columns:minmax(0,1fr)}
 .rows.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rows.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -292,6 +293,7 @@ body.dnd-on .grip{cursor:grabbing}
   .snote{padding:3px 13px 0}
   .stats{margin:8px 13px 0}
   .rows{grid-template-columns:minmax(0,1fr)!important;gap:7px;padding:7px 13px 3px}
+  .rows.flow{grid-auto-flow:row;grid-template-rows:none}
   .row{grid-template-columns:12px minmax(0,1fr) 70px auto 16px;row-gap:6px;
     padding:6px 8px 7px;grid-template-areas:"g n n n d" ". p a v ."}
   .nm{font-size:14px;height:22px}
@@ -808,16 +810,38 @@ function fixedRow(r,label,cls,kind){
   row.appendChild(el('div','dsp'));
   return row;
 }
+var COLS={income:2,monthly:3,weekly:2,other:1,savings:1};
+function layoutCols(host,kind){
+  var n=host.querySelectorAll('.row').length;
+  host.classList.remove('flow');
+  host.style.removeProperty('--nrows');
+  var cs=getComputedStyle(host).gridTemplateColumns||'';
+  var cols=cs.split(' ').filter(function(s){ return s && s!=='0px'; }).length;
+  if(cols<2 || n<=cols) return;
+  host.style.setProperty('--nrows', String(Math.ceil(n/cols)));
+  host.classList.add('flow');
+}
+var __rszT=0;
+window.addEventListener('resize',function(){
+  clearTimeout(__rszT);
+  __rszT=setTimeout(function(){
+    ['income','monthly','weekly','other','savings'].forEach(function(k){
+      var h=$('#rows-'+k); if(h) layoutCols(h,k);
+    });
+  },140);
+});
 function renderRows(kind){
   var host=$('#rows-'+kind); host.innerHTML='';
   S[kind].forEach(function(r){ host.appendChild(rowEl(r,kind)); });
   if(kind==='monthly') host.appendChild(fixedRow(S.sadaka,'صدقة','sada','mo'));
   if(!S[kind].length) host.appendChild(el('div','empty','لا بنود بعد.'));
+  layoutCols(host,kind);
   attachDrag(host,kind);
 }
 function renderSavings(){
   var host=$('#rows-savings'); host.innerHTML='';
   host.appendChild(fixedRow(S.savings,'هدف الادخار الشهري','','sav'));
+  layoutCols(host,'savings');
 }
 
 /* ---------- modal ---------- */
@@ -863,9 +887,9 @@ function movable(node){
   return !!(node && node.classList && node.classList.contains('row') && node.querySelector('.grip'));
 }
 function isBefore(r,x,y){
-  if(y<r.top) return true;
-  if(y>r.bottom) return false;
-  return x > r.left + r.width/2;
+  if(x>r.right) return true;
+  if(x<r.left) return false;
+  return y < r.top + r.height/2;
 }
 function nearestHost(x,y){
   var hs=dndHosts(), best=null, bestD=Infinity;
