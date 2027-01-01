@@ -277,8 +277,8 @@ li{display:block}
   // one more rep every three days after that.
   function conditioning(step){
     var n = 15 + step;
-    return { n: "Conditioning", reps: "3 x " + n,
-      cue: "Three rounds: " + n + " push-ups, " + n + " squats, " + n + " sit-ups. Rest as long as you need between rounds." };
+    return { n: "Conditioning", reps: "3 rounds \u00b7 " + n + " of each",
+      cue: "Each round: " + n + " push-ups, " + n + " squats, " + n + " sit-ups. Rest as long as you need between rounds." };
   }
 
   // the boxing blocks, three days each, in order: the movements, then the ten combos,
@@ -472,7 +472,7 @@ li{display:block}
     // the main work never changes. The compound warm-up and review are 2 x 20 at the start,
     // then 2 x 30 once phase one is behind him.
     var FIX = 20;
-    var CMP = (bi < 4) ? 20 : 30;
+    var CMP = 20;
 
     // a combo day warms up on the combination before it, and reviews that same one after
     var comboIdx = isCombo ? COMBO_LIST.indexOf(blk) : -1;
@@ -515,11 +515,11 @@ li{display:block}
     // one review: the line with today's movement in it, or the previous combination on a combo day
     if (isCombo){
       if (prevCombo){
-        items.push({ n: "Review: " + prevCombo.n, reps: "2 x 30",
+        items.push({ n: "Review: " + prevCombo.n, reps: "3 x 20",
           cue: "The combination before this one again, now that the new one is in. Clean, no rush." });
       }
     } else if (after.length){
-      items.push({ n: "Review: " + lineOf(after), reps: "2 x " + CMP,
+      items.push({ n: "Review: " + lineOf(after), reps: "3 x 20",
         cue: "The same line with today's movement in it. Slow first round, then normal speed." });
     }
 
