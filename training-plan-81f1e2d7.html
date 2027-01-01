@@ -273,13 +273,17 @@ li{display:block}
 
   var WARMUP = { n: "Warm-up", reps: "50 reps",
     cue: "20 steps forward, 20 steps back, 10 pivots. Stay in your stance the whole way." };
-  var CONDITIONING = { n: "Conditioning", reps: "3 x 20",
-    cue: "Three rounds: 20 push-ups, 20 squats, 20 sit-ups. Rest as long as you need between rounds." };
+  // the conditioning is the only counter that climbs: 16 a round on the first three days,
+  // one more rep every three days after that.
+  function conditioning(step){
+    var n = 15 + step;
+    return { n: "Conditioning", reps: "3 x " + n,
+      cue: "Three rounds: " + n + " push-ups, " + n + " squats, " + n + " sit-ups. Rest as long as you need between rounds." };
+  }
 
   // the boxing blocks, three days each, in order: the movements, then the ten combos,
   // then shadowboxing. Combination rows name the manual they come from.
   var BOX = [
-    { t: "move", n: "Stance and footwork", cue: "Feet shoulder-width, lead foot forward, chin down, hands up. Then move in it: step forward, step back, pivot both feet, never crossing them." },
     { t: "move", n: "Jab", cue: "Lead hand straight out and back on the same line, fist turned at the end. Step with it." },
     { t: "move", n: "Cross", cue: "Rear hip and heel turn with the punch, chin behind the shoulder. The second half of the 1-2." },
     { t: "move", n: "Hook", cue: "Elbow at shoulder height, turn the lead foot, hips carry the arm." },
@@ -332,10 +336,10 @@ li{display:block}
   // ---- five phases, and three review days after each one ----
   // a review day is a comprehensive pass over the phase that just ended, the same session
   // three days running. The review days are boxing days, so the rhythm runs through them.
-  var PHASE_BLOCKS = [5, 5, 4, 6, 4, 3];
+  var PHASE_BLOCKS = [4, 5, 4, 6, 4, 3];
   var REVIEW_AFTER = 3;   // phases 1, 2 and 3 end with three review days; 4 and 5 do not
   var PHASE_LABELS = [
-    "Stance and footwork to the Uppercut",
+    "Jab to the Uppercut",
     "The body hook to the Angular exit",
     "Teep to the High kick",
     "Combinations 1 to 6",
@@ -415,13 +419,13 @@ li{display:block}
       { n: "Hammer Curl",
         cue: "Palms facing each other, elbows pinned to your sides. Lower slowly, no swinging." }
     ]},
-    { tag: "Gym 2", title: "Abs + Chest + Legs", items: [
-      { n: "Dumbbell Russian Twist",
-        cue: "Sit with one dumbbell at your chest, lean back a little, turn it to each side under control. Ribs down, no swinging." },
+    { tag: "Gym 2", title: "Chest + Legs", items: [
       { n: "Dumbbell Floor Press",
         cue: "Lie on the floor, elbows at 45 degrees. Press up, lower until the triceps touch the floor." },
-      { n: "Squat",
-        cue: "Dumbbells at your shoulders, feet shoulder-width. Sit down between your heels, chest tall, drive up through the whole foot." },
+      { n: "Dumbbell Deadlift",
+        cue: "Dumbbells at your sides, hinge at the hips with a flat back, lower to mid-shin, then stand tall by squeezing the glutes. No rounding." },
+      { n: "Dumbbell Thrusters", special: "press",
+        cue: "Dumbbells at your shoulders, squat down between your heels, then drive up and press overhead in one motion. Ribs down, no leaning back." },
           ]}
   ];
 
@@ -430,8 +434,8 @@ li{display:block}
   function gymLabel(tag, step, dayIn){
     var head = "Block " + step + " of " + GYM_STEPS + ", day " + dayIn + " of 2. ";
     var reps = (tag === "Gym 1")
-      ? "press 2 x " + pressReps(step) + ", rows and curls 2 x " + wkReps(step)
-      : "2 x " + wkReps(step) + " on every set";
+      ? "press 2 x " + pressReps(step) + ", row and curl 2 x " + wkReps(step)
+      : "thrusters 2 x " + pressReps(step) + ", the other two 2 x " + wkReps(step);
     if (step === 1) return head + "Start light and learn the movement: " + reps + ".";
     return head + "One more rep than last block: " + reps + ".";
   }
@@ -454,38 +458,72 @@ li{display:block}
     var bi = Math.floor((b - 1) / DAYS_PER_ITEM);        // 0..31
     var blk = BOXSEQ[bi];
     var dayIn = (b - 1) % DAYS_PER_ITEM + 1;
-    var items = [WARMUP];
+    // the review system belongs to the movements only. The combos are their own phase and
+    // carry no compound line, so the review never grows into the whole plan.
+    function lineOf(list){ return list.map(function(x){ return x.n; }).join(" \u2013 "); }
 
-    // a review day: warm-up, one row per item of the phase that just ended, conditioning
+    var isCombo = (blk.t === "combo");
+    var CAP = 5;                                   // five movements at most in the line
+    var movesLearned = Math.min(trainCount(bi), MOVE_LIST.length);
+    var nowCount = Math.min(movesLearned + 1, MOVE_LIST.length);
+    var before = isCombo ? [] : MOVE_LIST.slice(Math.max(0, movesLearned - CAP), movesLearned);
+    var after  = isCombo ? [] : MOVE_LIST.slice(Math.max(0, nowCount - CAP), nowCount);
+
+    // the main work never changes. The compound warm-up and review are 2 x 20 at the start,
+    // then 2 x 30 once phase one is behind him.
+    var FIX = 20;
+    var CMP = (bi < 4) ? 20 : 30;
+
+    // a combo day warms up on the combination before it, and reviews that same one after
+    var comboIdx = isCombo ? COMBO_LIST.indexOf(blk) : -1;
+    var prevCombo = (comboIdx > 0) ? COMBO_LIST[comboIdx - 1] : null;
+
+    var warm;
+    if (isCombo){
+      warm = prevCombo
+        ? { n: "Warm-up: " + prevCombo.n, reps: "2 x 20",
+            cue: "The combination before this one, easy pace, no power." }
+        : { n: "Warm-up", reps: "2 x 20",
+            cue: "Light shadowboxing, no power. Hands up, chin down, move the whole time." };
+    } else {
+      warm = before.length
+        ? { n: "Warm-up: " + lineOf(before), reps: "2 x " + CMP,
+            cue: "Everything so far in one line, no power. Get the pattern moving before the new work." }
+        : { n: "Warm-up", reps: "2 x " + CMP,
+            cue: "Light shadowboxing, no power. Hands up, chin down, move the whole time." };
+    }
+
+    var items = [warm];
+
+    // a review day: one row per item of the phase that just ended, conditioning
     if (blk.t === "review"){
       blk.rows.forEach(function(r){ items.push(r); });
-      items.push(CONDITIONING);
+      items.push(conditioning(bi + 1));
       return { kind: "kb", tag: "Kickboxing", title: blk.n, items: items, review: true,
                block: { idx: bi + 1, total: BOXSEQ.length, dayIn: dayIn,
                         phase: blk.phase, label: PHASE_LABELS[blk.phase-1] } };
     }
 
     if (blk.t === "combo"){
-      items.push({ n: blk.n, reps: "5 x 10 = 50 reps", src: blk.src });
+      items.push({ n: blk.n, reps: "5 x " + FIX + " = " + (5*FIX) + " reps", src: blk.src });
     } else if (blk.t === "shadow"){
       items.push({ n: blk.n, reps: blk.reps, cue: blk.cue });
     } else {
-      items.push({ n: blk.n, reps: "5 x 20 = 100 reps", cue: blk.cue });
+      items.push({ n: blk.n, reps: "5 x " + FIX + " = " + (5*FIX) + " reps", cue: blk.cue });
     }
 
-    // five movements at most, newest first, so the session stays doable
-    recentMoves(bi).forEach(function(mv){
-      items.push({ n: mv.n + " (review)", reps: "50 reps", cue: mv.cue });
-    });
-
-    // during the combo blocks the combos he already has come back too
-    if (blk.t === "combo"){
-      earlierCombos(bi).forEach(function(c){
-        items.push({ n: c.n + " (review)", reps: "2 x 10 = 20 reps", src: c.src });
-      });
+    // one review: the line with today's movement in it, or the previous combination on a combo day
+    if (isCombo){
+      if (prevCombo){
+        items.push({ n: "Review: " + prevCombo.n, reps: "2 x 30",
+          cue: "The combination before this one again, now that the new one is in. Clean, no rush." });
+      }
+    } else if (after.length){
+      items.push({ n: "Review: " + lineOf(after), reps: "2 x " + CMP,
+        cue: "The same line with today's movement in it. Slow first round, then normal speed." });
     }
 
-    items.push(CONDITIONING);
+    items.push(conditioning(bi + 1));
     return { kind: "kb", tag: "Kickboxing", title: blk.n, items: items,
              block: { idx: bi + 1, total: BOXSEQ.length, dayIn: dayIn } };
   }
